@@ -6,6 +6,9 @@ class Robot:
         self.name = name
         self.power = power
         self.battery = battery
+        # 프라이빗 변수 : __변수명 형태로 지정할 수 있다.
+        #               * 다른 클래스에서 접근 불가
+        self.__id = 'ROBOT-001'
         
     # 메소드 - 전원, 이동, 충전
     def power(self, power):
