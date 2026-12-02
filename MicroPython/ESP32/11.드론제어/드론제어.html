@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081426">
+<title>ESP32 MicroPython | 블루투스 드론 조종 강의 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#081426;--panel:#101f35;--panel2:#142741;--line:#263b57;--text:#eaf2ff;--muted:#9bb0ca;--cyan:#42d7f5;--blue:#5795ff;--green:#5de0a2;--orange:#ffbd69;--red:#ff6e78;--purple:#b69aff;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#15345a 0,transparent 34%),var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic",sans-serif;line-height:1.7}
+a{color:var(--cyan)}button{font:inherit;cursor:pointer}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+.hero{padding:68px 0 42px;position:relative;overflow:hidden}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.14em;font-size:.78rem}.hero h1{font-size:clamp(2.2rem,6vw,4.7rem);line-height:1.08;margin:14px 0 18px;letter-spacing:-.055em}.hero h1 span{color:var(--cyan)}.lead{font-size:1.1rem;color:#c4d3e7;max-width:760px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.chip{border:1px solid #38516e;background:#142943;color:#cce7ff;border-radius:999px;padding:6px 12px;font-size:.82rem}
+.hero-art{position:absolute;right:2%;top:55px;width:280px;opacity:.8;pointer-events:none}.hero-art svg{width:100%;filter:drop-shadow(0 0 28px #42d7f555)}
+nav{position:sticky;top:0;z-index:20;background:#081426dd;backdrop-filter:blur(16px);border-block:1px solid #263b57}.navin{display:flex;gap:7px;overflow:auto;padding:10px 0;scrollbar-width:none}.navin a{white-space:nowrap;text-decoration:none;color:#b7c9df;padding:7px 11px;border-radius:10px;font-size:.86rem}.navin a:hover{background:#1b3451;color:white}
+section{padding:46px 0;border-bottom:1px solid #20344d}.kicker{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.12em}.section-title{font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.04em;margin:5px 0 10px}.desc{color:var(--muted);max-width:820px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{grid-column:span 6;background:linear-gradient(145deg,#142741,#0e1d31);border:1px solid var(--line);border-radius:var(--radius);padding:21px;min-width:0}.card.full{grid-column:1/-1}.card.third{grid-column:span 4}.card h3{margin:0 0 8px;font-size:1.12rem}.muted{color:var(--muted)}.small{font-size:.88rem}.callout{border-left:3px solid var(--cyan);background:#102a40;padding:14px 16px;border-radius:0 12px 12px 0;color:#d9eaff;margin:16px 0}.warn{border-left-color:var(--orange);background:#332918}.danger{border-left-color:var(--red);background:#351e2a}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #2a405a}th{color:#9fc4e8;font-weight:700;background:#142943}td{color:#d7e3f2}code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#9fe8ff}pre{margin:0;white-space:pre;overflow:auto;background:#07111f;border:1px solid #243951;border-radius:14px;padding:18px;color:#d8e8f7;font-size:.84rem;line-height:1.65;tab-size:4}pre code{color:inherit}.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.copy{border:1px solid #42607f;background:#183451;color:#dff4ff;padding:7px 11px;border-radius:9px;font-size:.82rem}.copy:hover{background:#245078}
+.bytes{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:18px 0}.byte{background:#1b3552;border:1px solid #3b5878;border-radius:12px;text-align:center;padding:12px 4px}.byte strong{display:block;font:800 1.35rem ui-monospace,monospace;color:var(--cyan)}.byte small{color:#b4c8de;font-size:.72rem}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px;margin:20px 0}.node{background:#142b46;border:1px solid #355477;border-radius:16px;padding:18px 12px;text-align:center;min-height:125px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}.node .emoji{font-size:2rem}.arrow{font-size:1.7rem;color:var(--cyan);animation:pulseArrow 1.4s infinite}@keyframes pulseArrow{50%{transform:translateX(5px);opacity:.55}}
+.demo{background:#071321;border:1px solid #29425f;border-radius:20px;padding:20px;overflow:hidden}.demo-stage{position:relative;display:grid;grid-template-columns:180px 1fr 180px;gap:15px;align-items:center;min-height:300px}.phone{background:#17283d;border:5px solid #526780;border-radius:27px;padding:13px 10px;max-width:180px;margin:auto;box-shadow:0 15px 45px #0005}.phone-top{height:8px;width:50px;border-radius:9px;background:#71849a;margin:0 auto 12px}.screen{background:#091827;border-radius:15px;padding:12px;text-align:center}.screen h4{margin:2px 0 10px}.stick{height:66px;width:66px;border:1px solid #4d6d8e;border-radius:50%;margin:10px auto;position:relative;background:radial-gradient(circle,#1f4261,#0c1b2d)}.knob{position:absolute;width:20px;height:20px;background:var(--cyan);border-radius:50%;left:23px;top:23px;box-shadow:0 0 16px #42d7f5}.sendbtn{border:0;border-radius:9px;padding:8px 12px;background:var(--cyan);color:#062034;font-weight:800;width:100%}.ble-mid{text-align:center;position:relative}.ble-logo{font-size:4rem;color:var(--cyan);filter:drop-shadow(0 0 20px #42d7f588)}.packet{margin:10px auto;background:#102b42;border:1px solid #3b6b88;border-radius:12px;padding:10px;width:max-content;max-width:100%;font:700 .83rem ui-monospace,monospace;color:#a8f1ff;opacity:.35;transform:translateX(-20px)}.drone{width:170px;margin:auto;filter:drop-shadow(0 0 20px #42d7f544)}.drone svg{width:100%;overflow:visible}.rotor{transform-box:fill-box;transform-origin:center;animation:spin .22s linear infinite}.rotor:nth-child(2n){animation-direction:reverse}@keyframes spin{to{transform:rotate(360deg)}}.signal{position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0}.data-trail{position:absolute;z-index:0;left:13%;right:13%;top:49%;height:3px;background:linear-gradient(90deg,#42d7f500,#42d7f5aa,#42d7f500);opacity:.35;pointer-events:none}.data-trail:after{content:"";position:absolute;left:0;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px var(--cyan);opacity:0}
+.demo-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.action{border:1px solid #42617f;background:#183451;color:#e8f6ff;border-radius:10px;padding:9px 14px}.action.primary{background:var(--cyan);color:#052034;border-color:var(--cyan);font-weight:800}.action.stop{border-color:#8c4654;color:#ffb6bd}.status{margin-top:12px;color:var(--green);font-size:.9rem;min-height:26px}.log{background:#050e19;border:1px solid #233b55;border-radius:12px;padding:12px;font: .8rem/1.7 ui-monospace,monospace;color:#a9d9ef;min-height:105px;max-height:180px;overflow:auto}
+.conversion{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.conversion>div{background:#0b1929;border:1px solid #2c4561;border-radius:13px;padding:14px}.conversion b{display:block;color:var(--muted);font-size:.76rem}.conversion strong{font:800 1.5rem ui-monospace,monospace;color:var(--green)}
+.range{width:100%;accent-color:var(--cyan)}.rangeval{font-size:1.4rem;font-weight:800;color:var(--cyan)}
+details{background:#102139;border:1px solid #2c4561;border-radius:13px;padding:13px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:#dcecff}details p{color:var(--muted);margin-bottom:0}
+.footer{padding:35px 0 55px;color:#91a8c3;text-align:center;font-size:.85rem}
+@media(max-width:760px){.hero{padding-top:45px}.hero-art{width:130px;right:-5px;top:35px;opacity:.35}.hero h1{max-width:90%}.card,.card.third{grid-column:1/-1}.flow{grid-template-columns:1fr;gap:6px}.arrow{transform:rotate(90deg);text-align:center}.demo-stage{grid-template-columns:1fr;gap:10px}.phone{max-width:210px}.ble-mid{padding:8px}.ble-logo{font-size:2.7rem}.packet{margin:5px auto}.drone{width:140px}.bytes{gap:4px}.byte{padding:8px 2px}.byte strong{font-size:1.05rem}.byte small{font-size:.62rem}.conversion{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+
+  /* BLE command reference section */
+  .packet-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+  .packet-byte{background:var(--surface-2,#f3f5f8);border:1px solid var(--line,#dfe3e8);border-radius:12px;padding:12px 8px;text-align:center;min-width:0}
+  .packet-byte b{display:block;font-size:10px;letter-spacing:.06em;color:var(--muted,#687386)}
+  .packet-byte strong{display:block;font-size:24px;line-height:1.5;font-family:ui-monospace,monospace}
+  .packet-byte small{display:block;color:var(--muted,#687386);font-size:11px}
+  .packet-byte.command-byte{border-color:var(--accent,#5577dd);background:var(--accent-soft,#edf1ff)}
+  .command-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 22px}
+  .command-card{border:1px solid var(--line,#dfe3e8);border-radius:14px;padding:16px;background:var(--surface,#fff);min-width:0}
+  .command-card h4{margin:10px 0 4px;font-size:16px}
+  .command-card p{margin:8px 0;color:var(--muted,#687386);font-size:13px;line-height:1.55}
+  .command-card code{font-size:11px;overflow-wrap:anywhere}
+  .command-tag{display:inline-block;border-radius:999px;padding:4px 8px;background:var(--surface-2,#f3f5f8);font-size:10px;font-weight:700}
+  .command-tag.danger{background:#fff0ef;color:#bd3e35}
+  .command-tag.success{background:#eaf8ef;color:#247c49}
+  .hex-value{font:800 30px/1.3 ui-monospace,monospace;letter-spacing:.04em;color:var(--accent,#5577dd)}
+  .table-wrap{overflow-x:auto}
+  .data-table{width:100%;border-collapse:collapse;font-size:13px}
+  .data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid var(--line,#dfe3e8);text-align:left;white-space:nowrap}
+  .data-table th{background:var(--surface-2,#f3f5f8);font-weight:700}
+  .data-table code{font:600 12px ui-monospace,monospace}
+  .notice{border:1px solid var(--line,#dfe3e8);border-radius:12px;padding:14px 16px;margin-top:12px;background:var(--surface-2,#f8f9fb)}
+  .notice p{margin:6px 0 0;font-size:13px;line-height:1.65}
+  .notice.warning{border-color:#f0c5bf;background:#fff7f5}
+  @media(max-width:700px){.packet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.command-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.data-table{min-width:580px}}
+  @media(max-width:420px){.command-card-grid{grid-template-columns:1fr}}
+
+
+/* BLE HEX 섹션: 전체 문서의 다크 네이비 테마와 통일 */
+#ble-command-hex .info-card,
+#ble-command-hex .command-card,
+#ble-command-hex .notice {
+  background: linear-gradient(145deg, #142741, #0e1d31);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px #0002;
+}
+#ble-command-hex .info-card { padding: 20px; border-radius: 18px; }
+#ble-command-hex .info-card-title,
+#ble-command-hex .sub-title { color: var(--text); font-weight: 800; }
+#ble-command-hex .packet-byte {
+  background: #1b3552;
+  border-color: #3b5878;
+  color: var(--text);
+}
+#ble-command-hex .packet-byte b,
+#ble-command-hex .packet-byte small { color: #b4c8de; }
+#ble-command-hex .packet-byte strong { color: var(--cyan); }
+#ble-command-hex .packet-byte.command-byte {
+  background: #173b55;
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px #42d7f522, 0 0 18px #42d7f512;
+}
+#ble-command-hex .command-card { background: linear-gradient(145deg, #142741, #0e1d31); }
+#ble-command-hex .command-card h4 { color: var(--text); }
+#ble-command-hex .command-card p { color: var(--muted); }
+#ble-command-hex .command-card code { color: #9fe8ff; }
+#ble-command-hex .command-tag {
+  background: #203b59;
+  color: #cce7ff;
+  border: 1px solid #385674;
+}
+#ble-command-hex .command-tag.danger {
+  background: #3b202d;
+  color: #ff9da4;
+  border-color: #74404c;
+}
+#ble-command-hex .command-tag.success {
+  background: #173b38;
+  color: #79e8b5;
+  border-color: #2b655a;
+}
+#ble-command-hex .hex-value { color: var(--cyan); text-shadow: 0 0 18px #42d7f522; }
+#ble-command-hex .data-table th {
+  color: #9fc4e8;
+  background: #142943;
+  border-color: #2a405a;
+}
+#ble-command-hex .data-table td {
+  color: #d7e3f2;
+  background: #0e1d31;
+  border-color: #2a405a;
+}
+#ble-command-hex .data-table tr:hover td { background: #17304c; }
+#ble-command-hex .data-table code { color: #9fe8ff; }
+#ble-command-hex .notice { background: #102a40; color: #d9eaff; }
+#ble-command-hex .notice p { color: #c4d3e7; }
+#ble-command-hex .notice.warning {
+  background: #332918;
+  border-color: #8a6737;
+  color: #ffe0ad;
+}
+#ble-command-hex .notice.warning p { color: #f3d9ad; }
+#ble-command-hex .muted { color: var(--muted); }
+@media (max-width:700px) {
+  #ble-command-hex .packet-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #ble-command-hex .command-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:420px) {
+  #ble-command-hex .command-card-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="eyebrow">ESP32 · MICROPYTHON · AIOT CLASS</div>
+  <h1>스마트폰으로 조종하는<br><span>블루투스 드론</span></h1>
+  <p class="lead">HEX 데이터가 스마트폰에서 출발해 BLE를 거쳐 ESP32에 도착하고, MicroPython 코드가 드론의 움직임으로 바꾸는 과정을 이해하는 실습형 강의 노트입니다.</p>
+  <div class="chips"><span class="chip">Bluetooth Low Energy</span><span class="chip">HEX / ASCII / Bytes</span><span class="chip">ESP32 MicroPython</span><span class="chip">Drone Control</span></div>
+  <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 260 160" fill="none"><path d="M130 20v120M70 80h120" stroke="#42d7f5" stroke-width="4" stroke-linecap="round"/><circle cx="130" cy="80" r="24" stroke="#42d7f5" stroke-width="4"/><circle cx="130" cy="20" r="14" stroke="#5795ff" stroke-width="4"/><circle cx="130" cy="140" r="14" stroke="#5795ff" stroke-width="4"/><circle cx="70" cy="80" r="14" stroke="#5795ff" stroke-width="4"/><circle cx="190" cy="80" r="14" stroke="#5795ff" stroke-width="4"/><path d="M130 56l-15 24 15 24 15-24-15-24Z" fill="#42d7f5" fill-opacity=".3"/></svg></div>
+</header>
+<nav><div class="wrap navin"><a href="#overview">통신 흐름</a><a href="#hex">HEX 이해</a><a href="#ble">BLE 통신</a><a href="#packet">패킷 구조</a><a href="#demo">애니메이션 실습</a><a href="#axis">조종 축</a><a href="#motor">모터 PWM</a><a href="#motor">모터 PWM</a><a href="#code">전체 코드</a><a href="#safety">안전·예외처리</a></div></nav>
+<main class="wrap">
+<section id="overview">
+  <div class="kicker">01 · SYSTEM OVERVIEW</div><h2 class="section-title">스마트폰에서 드론까지, 데이터는 어떻게 이동할까요?</h2>
+  <p class="desc">스마트폰 RC 앱은 조종 입력을 데이터로 만들고, BLE로 전송합니다. ESP32는 데이터를 수신·해석한 뒤 드론 제어 라이브러리에 전달합니다.</p>
+  <div class="flow">
+    <div class="node"><div class="emoji">📱</div><b>스마트폰 RC 앱</b><small class="muted">조이스틱 / 버튼 입력</small></div><div class="arrow">➜</div>
+    <div class="node"><div class="emoji" style="color:var(--cyan)">ᛒ</div><b>BLE 무선 통신</b><small class="muted">바이트 패킷 전송</small></div><div class="arrow">➜</div>
+    <div class="node"><div class="emoji">🚁</div><b>ESP32 + 드론</b><small class="muted">수신 / 해석 / 제어</small></div>
+  </div>
+  <div class="callout"><b>핵심:</b> 블루투스는 데이터를 전달하는 통신 수단입니다. 드론을 실제로 움직이는 것은 ESP32에서 실행되는 MicroPython 코드와 드론 제어 라이브러리입니다.</div>
+  <div class="grid">
+    <article class="card third"><h3>📱 송신 장치</h3><p class="small muted">스마트폰 앱에서 조이스틱을 움직이거나 버튼을 누르면 해당 상태를 데이터로 구성합니다.</p></article>
+    <article class="card third"><h3>📡 통신 구간</h3><p class="small muted">BLE 연결을 통해 정해진 형식의 바이트 데이터가 ESP32로 전달됩니다.</p></article>
+    <article class="card third"><h3>🧠 수신 장치</h3><p class="small muted">ESP32가 패킷의 각 바이트를 해석하고 Roll, Pitch, Yaw, Throttle 및 명령을 구분합니다.</p></article>
+  </div>
+</section>
+
+<section id="hex">
+  <div class="kicker">02 · NUMBER SYSTEM</div><h2 class="section-title">HEX란? 16진수 이해하기</h2>
+  <p class="desc">HEX(Hexadecimal)는 16진수입니다. 0~9와 A~F, 총 16개의 기호를 사용해 값을 표현합니다.</p>
+  <div class="grid">
+    <article class="card"><h3>진수별 표현</h3><table><thead><tr><th>종류</th><th>사용 기호</th><th>숫자 100</th></tr></thead><tbody><tr><td>2진수 BIN</td><td>0, 1</td><td class="mono">01100100</td></tr><tr><td>10진수 DEC</td><td>0~9</td><td class="mono">100</td></tr><tr><td>16진수 HEX</td><td>0~9, A~F</td><td class="mono">64</td></tr></tbody></table><p class="small muted">16진수 한 자리는 4비트, 두 자리는 8비트(1바이트)에 해당합니다.</p></article>
+    <article class="card"><h3>10진수와 16진수 변환</h3><p class="small muted">슬라이더를 움직여 0~255 범위의 값을 변환해 보세요.</p><input id="decSlider" class="range" type="range" min="0" max="255" value="100"><div class="rangeval"><span id="decVal">100</span> DEC</div><div class="conversion"><div><b>16진수 HEX</b><strong id="hexVal">64</strong></div><div><b>2진수 BIN</b><strong id="binVal">01100100</strong></div><div><b>바이트</b><strong>1 byte</strong></div></div></article>
+  </div>
+  <div class="callout"><b>왜 HEX를 사용할까요?</b><br>2진수는 길어지기 쉽습니다. 8비트의 <code>01100100</code>을 16진수로 쓰면 <code>64</code>가 되어 통신 패킷이나 메모리 값을 읽기 편합니다.</div>
+  <h3>ASCII 문자와 숫자 데이터는 다릅니다</h3>
+  <table><thead><tr><th>스마트폰에서 보낸 내용</th><th>실제 수신 바이트</th><th>설명</th></tr></thead><tbody><tr><td>문자열 <code>"1"</code></td><td><code>0x31</code> = 49</td><td>ASCII 문자 '1'</td></tr><tr><td>바이너리 <code>0x01</code></td><td><code>0x01</code> = 1</td><td>숫자 1을 담은 1바이트</td></tr><tr><td>문자열 <code>"100"</code></td><td><code>0x31 0x30 0x30</code></td><td>ASCII 문자 3개, 3바이트</td></tr></tbody></table>
+  <div class="callout warn"><b>주의:</b> 앱에서 HEX 입력 모드를 선택했는지, 문자열(Text) 모드를 선택했는지 확인해야 합니다. 앱마다 전송 방식과 공백·줄바꿈 처리 방식이 다를 수 있습니다.</div>
+</section>
+
+<section id="ble">
+  <div class="kicker">03 · BLE COMMUNICATION</div><h2 class="section-title">BLE는 어떻게 통신할까요?</h2>
+  <p class="desc">BLE(Bluetooth Low Energy)는 저전력 블루투스 통신 기술입니다. ESP32는 주변 장치(Peripheral)로 동작하고 스마트폰 앱은 중앙 장치(Central) 역할로 연결할 수 있습니다.</p>
+  <div class="grid">
+    <article class="card"><h3>ESP32 : Peripheral</h3><ul class="small muted"><li>BLE 광고(Advertising)로 장치를 알립니다.</li><li>스마트폰에서 장치 이름을 검색합니다.</li><li>연결 후 쓰기 가능한 특성(Characteristic)에 데이터가 기록됩니다.</li><li><code>p.on_write(on_rx)</code>에 등록한 함수가 호출됩니다.</li></ul></article>
+    <article class="card"><h3>스마트폰 : Central</h3><ul class="small muted"><li>주변 BLE 장치를 검색합니다.</li><li><code>aloha_01</code> 장치에 연결합니다.</li><li>서비스와 특성을 탐색합니다.</li><li>앱에서 데이터를 Write(쓰기)합니다.</li></ul></article>
+  </div>
+  <div class="callout"><b>용어 구분:</b> BLE 연결 자체와 데이터 프로토콜은 별개입니다. BLE는 전송 경로이고, 6바이트 패킷의 각 위치가 어떤 의미인지 정한 것이 이 드론 앱의 데이터 프로토콜입니다.</div>
+  <h3>MicroPython에서 BLE 주변 장치 만들기</h3>
+  <pre><code>import bluetooth
+import ble_simple_peripheral
+
+# BLE 무선 기능 활성화
+ble = bluetooth.BLE()
+
+# 주변 장치 생성 및 광고 이름 설정
+p = ble_simple_peripheral.BLESimplePeripheral(
+    ble,
+    name="aloha_01"
+)
+
+# 스마트폰에서 데이터 쓰기(Write)를 하면 콜백 실행
+p.on_write(on_rx)</code></pre>
+</section>
+
+<section id="packet-section">
+  <div class="kicker">04 · PACKET STRUCTURE</div><h2 class="section-title">드론 조종 데이터 6바이트 구조</h2>
+  <p class="desc">현재 예제는 6바이트를 하나의 패킷으로 해석합니다. 각 바이트의 의미는 사용하는 RC 앱과 드론 펌웨어의 프로토콜에 맞아야 합니다.</p>
+  <div class="bytes"><div class="byte"><strong>64</strong><small>0번 · 예약</small></div><div class="byte"><strong>64</strong><small>1번 · Roll</small></div><div class="byte"><strong>64</strong><small>2번 · Pitch</small></div><div class="byte"><strong>64</strong><small>3번 · Yaw</small></div><div class="byte"><strong>64</strong><small>4번 · Throttle</small></div><div class="byte"><strong>01</strong><small>5번 · 명령</small></div></div>
+  <p class="small muted">위 패킷은 HEX 기준 예시입니다. <code>0x64</code>는 10진수 100입니다. 코드에서는 Roll~Throttle 값에서 100을 빼므로 0이 됩니다.</p>
+  <table><thead><tr><th>인덱스</th><th>예시 HEX</th><th>10진수</th><th>해석</th></tr></thead><tbody><tr><td><code>read[0]</code></td><td>64</td><td>100</td><td>예약 / 헤더 (예제에서는 사용하지 않음)</td></tr><tr><td><code>read[1]</code></td><td>64</td><td>100</td><td>Roll = 100 - 100 = 0</td></tr><tr><td><code>read[2]</code></td><td>64</td><td>100</td><td>Pitch = 100 - 100 = 0</td></tr><tr><td><code>read[3]</code></td><td>64</td><td>100</td><td>Yaw = 100 - 100 = 0</td></tr><tr><td><code>read[4]</code></td><td>64</td><td>100</td><td>Throttle = 100 - 100 = 0</td></tr><tr><td><code>read[5]</code></td><td>01</td><td>1</td><td>버튼 1 명령</td></tr></tbody></table>
+  <h3>명령 바이트 예시</h3>
+  <table><thead><tr><th>명령</th><th>HEX</th><th>10진수</th><th>코드에서 처리</th></tr></thead><tbody><tr><td>정지</td><td><code>88</code></td><td>136</td><td>비상 정지 처리</td></tr><tr><td>이륙</td><td><code>18</code></td><td>24</td><td>이륙 요청</td></tr><tr><td>착륙</td><td><code>48</code></td><td>72</td><td>착륙 요청 처리</td></tr><tr><td>센서 보정</td><td><code>28</code></td><td>40</td><td>보정 요청</td></tr><tr><td>버튼 1~2</td><td><code>01~04</code></td><td>1~4</td><td>버튼 이벤트</td></tr></tbody></table>
+  <div class="callout warn"><b>프로토콜 확인 필요:</b> 위 명령 값은 제공된 기존 코드에서 가져온 값입니다. 실제 앱이 같은 순서와 숫자를 보내는지 BLE 앱의 송신 로그 또는 ESP32 수신 로그로 확인해야 합니다.</div>
+</section>
+
+<section id="demo">
+  <div class="kicker">05 · LIVE VISUALIZATION</div><h2 class="section-title">스마트폰에서 드론으로 신호 보내기</h2>
+  <p class="desc">아래 버튼을 누르면 가상의 RC 앱이 패킷을 만들고, 스마트폰 → BLE → ESP32 → 드론 방향으로 데이터가 이동하는 애니메이션을 보여줍니다. 실제 드론과 연결되는 기능은 아닙니다. 버튼 1·2만 표시하며, 패킷 HEX는 스마트폰과 BLE 영역에서 함께 갱신됩니다.</p>
+  <div class="demo">
+    <div class="demo-stage"><div class="data-trail" id="dataTrail"></div>
+      <div class="phone"><div class="phone-top"></div><div class="screen"><h4>pyDrone RC</h4><div class="stick"><div class="knob" id="stickKnob"></div></div><div class="small muted">조종 입력 / 버튼</div><div class="small mono" id="phoneData">64 64 64 64 64 01</div></div></div>
+      <div class="ble-mid"><div class="ble-logo">ᛒ</div><div class="small" style="color:var(--cyan);font-weight:800">BLUETOOTH LE</div><div class="packet" id="packet">64 64 64 64 64 01</div><div class="signal" id="signal"></div></div>
+      <div><div class="drone" id="drone"><svg viewBox="0 0 220 145" fill="none"><g stroke="#8bdcf2" stroke-width="8" stroke-linecap="round"><path d="M110 70L45 25M110 70L175 25M110 70L45 115M110 70L175 115"/></g><g fill="#183b5b" stroke="#59c9ec" stroke-width="3"><ellipse cx="45" cy="25" rx="28" ry="8"/><ellipse cx="175" cy="25" rx="28" ry="8"/><ellipse cx="45" cy="115" rx="28" ry="8"/><ellipse cx="175" cy="115" rx="28" ry="8"/></g><g class="rotor" stroke="#b7f4ff" stroke-width="3"><path d="M18 25h54M148 25h54M18 115h54M148 115h54"/></g><path d="M110 48L91 70l19 22 19-22-19-22Z" fill="#42d7f5" stroke="#d8fbff" stroke-width="3"/><rect x="102" y="90" width="16" height="14" rx="4" fill="#5795ff"/></svg></div><div style="text-align:center"><b>ESP32 + DRONE</b><div class="small muted" id="droneState">대기 중</div></div></div>
+    </div>
+    <div class="demo-controls"><button class="action primary" data-cmd="1">버튼 1 보내기</button><button class="action" data-cmd="2">버튼 2 보내기</button><button class="action" data-cmd="24">이륙 명령</button><button class="action" data-cmd="72">착륙 명령</button><button class="action" data-cmd="40">센서 보정</button><button class="action stop" data-cmd="136">정지 명령</button></div>
+    <div class="status" id="demoStatus">스마트폰에서 명령을 선택해 보세요.</div><div class="log" id="demoLog">[시스템] 가상 BLE 시뮬레이터 준비 완료<br>[시스템] 장치 이름: aloha_01</div>
+  </div>
+</section>
+
+<section id="axis">
+  <div class="kicker">06 · FLIGHT CONTROL</div><h2 class="section-title">드론 조종의 네 가지 축</h2>
+  <div class="grid">
+    <article class="card"><h3>Roll · 좌우 기울기</h3><p class="muted small">드론을 좌우로 기울여 좌우 방향으로 이동시키는 축입니다.</p><div class="mono">rol = 0</div></article>
+    <article class="card"><h3>Pitch · 앞뒤 기울기</h3><p class="muted small">드론을 앞뒤로 기울여 전진 또는 후진하는 축입니다.</p><div class="mono">pit = 0</div></article>
+    <article class="card"><h3>Yaw · 좌우 회전</h3><p class="muted small">드론의 기체 방향을 수평면에서 회전시키는 축입니다.</p><div class="mono">yaw = 0</div></article>
+    <article class="card"><h3>Throttle · 상승·하강 출력</h3><p class="muted small">모터 출력 또는 상승·하강 입력에 관계되는 축입니다. 실제 범위와 부호는 라이브러리 사양을 확인해야 합니다.</p><div class="mono">thr = 0</div></article>
+  </div>
+  <div class="callout"><b>중립 입력:</b> <code>rol=0, pit=0, yaw=0, thr=0</code>은 네 축에 중립값을 전달하는 예시입니다. 기체가 자동으로 현재 고도를 유지하는지는 비행 컨트롤러의 안정화·고도 유지 기능에 달려 있습니다.</div>
+</section>
+
+<section id="motor">
+  <div class="kicker">07 · MOTOR PWM VS FLIGHT CONTROLLER</div>
+  <h2 class="section-title">모터 PWM 실습과 실제 비행 제어는 다릅니다</h2>
+  <p class="desc">GPIO 4, 5, 40, 41은 모터를 개별 회전시키는 PWM 실습 핀입니다. 실제 비행은 IMU 센서와 안정화 알고리즘, 모터 믹싱이 필요합니다.</p>
+  <div class="grid">
+    <article class="card">
+      <h3>모터 개별 동작 실습</h3>
+      <pre><code>from machine import Pin, PWM
+import time
+
+M1_motor = PWM(Pin(4), freq=10000, duty=0)   # M1 모터
+M2_motor = PWM(Pin(5), freq=10000, duty=0)   # M2 모터
+M3_motor = PWM(Pin(40), freq=10000, duty=0)  # M3 모터
+M4_motor = PWM(Pin(41), freq=10000, duty=0)  # M4 모터
+
+# 반드시 프로펠러를 분리하고 개별 모터 실습
+M1_motor.duty(200)                           # M1 모터 회전
+time.sleep(1)                                # 1초 대기
+M1_motor.duty(0)                             # M1 모터 정지</code></pre>
+    </article>
+    <article class="card">
+      <h3>실제 비행 제어</h3>
+      <ul class="small muted">
+        <li>IMU에서 기체의 기울기와 회전 정보를 읽습니다.</li>
+        <li>목표 자세와 실제 자세의 차이를 계산합니다.</li>
+        <li>비행 제어 알고리즘이 네 모터 출력을 실시간 조절합니다.</li>
+        <li>01Studio 전용 펌웨어의 <code>drone</code> 모듈이 이 기능을 담당합니다.</li>
+      </ul>
+      <div class="callout warn">모터 4개에 임의의 duty를 넣어 이륙시키면 안 됩니다. 균형 제어가 없으면 기체가 뒤집히거나 추락할 수 있습니다.</div>
+    </article>
+  </div>
+  <div class="callout">보드 파일 목록에 <code>drone.py</code>가 보이지 않아도 전용 펌웨어에 내장된 모듈일 수 있습니다. <code>import drone</code>이 실패한다면 일반 ESP32 MicroPython 펌웨어가 아닌 보드 버전에 맞는 01Studio pyDrone 펌웨어인지 확인하세요.</div>
+  <p class="small">공식 참고: <a href="https://github.com/01studio-lab/pyDrone" target="_blank" rel="noopener">01Studio pyDrone GitHub</a> · <a href="https://wiki.01studio.cc/docs/pydrone/drone/ble_control/" target="_blank" rel="noopener">BLE 제어 API</a> · <a href="https://wiki.01studio.cc/docs/pydrone/basic_examples/pwm/" target="_blank" rel="noopener">PWM 모터 실습</a></p>
+</section>
+<section id="code">
+  
+<section class="section" id="ble-command-hex">
+  <div class="kicker">06 · BLE COMMAND REFERENCE</div>
+  <h2 class="section-title">블루투스 앱 HEX 명령어 설정</h2>
+  <p class="section-desc">
+    스마트폰 BLE 앱에서 드론으로 전송하는 6바이트 패킷의 마지막 바이트는 명령 코드입니다.
+    앞의 5바이트는 조이스틱 입력값이며, 마지막 1바이트가 버튼 또는 비행 명령을 나타냅니다.
+  </p>
+
+  <div class="info-card">
+    <div class="info-card-title">패킷 구조</div>
+    <div class="packet-grid">
+      <div class="packet-byte"><b>BYTE 1</b><strong>64</strong><small>입력값</small></div>
+      <div class="packet-byte"><b>BYTE 2</b><strong>64</strong><small>Roll</small></div>
+      <div class="packet-byte"><b>BYTE 3</b><strong>64</strong><small>Pitch</small></div>
+      <div class="packet-byte"><b>BYTE 4</b><strong>64</strong><small>Yaw</small></div>
+      <div class="packet-byte"><b>BYTE 5</b><strong>64</strong><small>Throttle</small></div>
+      <div class="packet-byte command-byte"><b>BYTE 6</b><strong>18</strong><small>명령 코드</small></div>
+    </div>
+    <p class="muted">예시: <code>64 64 64 64 64 18</code> → 중립 조이스틱 값 + 이륙 명령</p>
+  </div>
+
+  <h3 class="sub-title">명령어 HEX 코드</h3>
+  <div class="command-card-grid">
+    <article class="command-card">
+      <span class="command-tag danger">비상 명령</span>
+      <h4>비상 정지</h4>
+      <div class="hex-value">88</div>
+      <p>모든 모터를 즉시 정지합니다.</p>
+      <code>CMD_STOP = 136</code>
+    </article>
+    <article class="command-card">
+      <span class="command-tag success">비행 명령</span>
+      <h4>이륙</h4>
+      <div class="hex-value">18</div>
+      <p>드론 이륙 명령입니다.</p>
+      <code>CMD_TAKE_OFF = 24</code>
+    </article>
+    <article class="command-card">
+      <span class="command-tag">비행 명령</span>
+      <h4>착륙</h4>
+      <div class="hex-value">48</div>
+      <p>착륙 동작을 요청합니다.</p>
+      <code>CMD_LANDING = 72</code>
+    </article>
+    <article class="command-card">
+      <span class="command-tag">센서 명령</span>
+      <h4>센서 보정</h4>
+      <div class="hex-value">28</div>
+      <p>자세 센서 보정을 요청합니다.</p>
+      <code>CMD_CALIBRATION = 40</code>
+    </article>
+    <article class="command-card">
+      <span class="command-tag">앱 버튼</span>
+      <h4>버튼 1</h4>
+      <div class="hex-value">01</div>
+      <p>스마트폰 앱의 버튼 1 입력입니다.</p>
+      <code>CMD_BUTTON_1 = 1</code>
+    </article>
+    <article class="command-card">
+      <span class="command-tag">앱 버튼</span>
+      <h4>버튼 2</h4>
+      <div class="hex-value">02</div>
+      <p>스마트폰 앱의 버튼 2 입력입니다.</p>
+      <code>CMD_BUTTON_2 = 2</code>
+    </article>
+  </div>
+
+  <h3 class="sub-title">스마트폰 앱 전송 패킷 예시</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>기능</th><th>전송할 HEX 패킷 (6바이트)</th><th>마지막 바이트</th></tr></thead>
+      <tbody>
+        <tr><td>비상 정지</td><td><code>64 64 64 64 64 88</code></td><td><b>88</b></td></tr>
+        <tr><td>이륙</td><td><code>64 64 64 64 64 18</code></td><td><b>18</b></td></tr>
+        <tr><td>착륙</td><td><code>64 64 64 64 64 48</code></td><td><b>48</b></td></tr>
+        <tr><td>센서 보정</td><td><code>64 64 64 64 64 28</code></td><td><b>28</b></td></tr>
+        <tr><td>버튼 1</td><td><code>64 64 64 64 64 01</code></td><td><b>01</b></td></tr>
+        <tr><td>버튼 2</td><td><code>64 64 64 64 64 02</code></td><td><b>02</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="notice warning">
+    <strong>안전 주의</strong>
+    <p>비상 정지(88)는 공중에서 모터를 즉시 멈추므로 드론이 추락할 수 있습니다.
+    프로펠러를 분리한 상태에서 패킷을 먼저 확인하고, 실제 비행에서는 비상 상황에만 사용하세요.</p>
+  </div>
+  <div class="notice">
+    <strong>HEX 전송 방식 확인</strong>
+    <p>위 예시는 각 바이트를 16진수 데이터로 전송하는 형식입니다.
+    BLE 앱에서 HEX 모드 또는 Raw/Byte 전송 모드를 선택하세요.
+    문자열 모드로 <code>"64 64 64 64 64 18"</code>를 그대로 보내면 다른 데이터가 되므로 주의하세요.</p>
+  </div>
+</section>
+
+<div class="kicker">07 · MICROPYTHON SOURCE</div><h2 class="section-title">블루투스 드론 제어 코드</h2>
+  <p class="desc">기존 BLE 수신 코드와 버튼 기반 비행 예제를 하나로 정리한 교육용 골격입니다. 콜백에서는 패킷을 저장하고, 메인 루프에서 드론 API를 호출하도록 분리했습니다. 이렇게 하면 BLE 이벤트 처리 중 무거운 동작을 수행하는 일을 줄일 수 있습니다.</p>
+  <div class="callout warn"><b>실기체 적용 전 필수 확인:</b> 아래 코드의 <code>d.take_off(distance=120)</code>, <code>d.control()</code>은 제공된 기존 코드에서 확인된 API만 사용합니다. 착륙 전용 API는 제공된 코드에 없으므로 임의로 만들어 호출하지 않습니다. 실제 착륙은 사용 중인 <code>drone.py</code> 라이브러리의 공식 착륙 API를 확인해 <code>handle_landing()</code>에 연결해야 합니다. 프로토콜의 6바이트 형식과 조종값 범위도 앱·펌웨어 문서로 검증하세요.</div>
+  <div class="codehead"><b>main.py · BLE + 드론 제어 + 호버링 중립 입력 + 예외 처리</b><button class="copy" onclick="copyCode()">코드 복사</button></div>
+  <pre id="sourceCode"><code>import bluetooth                         # BLE 블루투스 통신 모듈
+import ble_simple_peripheral             # BLE 주변 장치 모듈
+import time                              # 시간 지연 및 측정 모듈
+
+# ============================================================
+# 1. 기본 설정
+# ============================================================
+
+DEVICE_NAME = "aloha_01"            # 스마트폰에서 검색할 블루투스 이름
+
+PACKET_MIN_LENGTH = 6                    # 수신 패킷 최소 길이(바이트)
+
+CMD_STOP = 136                           # 비상 정지: 모든 모터 즉시 정지
+CMD_TAKE_OFF = 24                        # 이륙: 지정 높이까지 상승
+CMD_LANDING = 72                         # 착륙: 천천히 하강 후 모터 정지
+CMD_CALIBRATION = 40                     # 센서 보정 요청
+CMD_BUTTON_1 = 1                         # 스마트폰 앱 버튼 1 입력
+CMD_BUTTON_2 = 2                         # 스마트폰 앱 버튼 2 입력
+
+BLE_TIMEOUT_MS = 1000                    # 1초간 수신이 없으면 조종 입력 중립화
+
+# ============================================================
+# 2. 드론 객체 생성
+# ============================================================
+
+# flightmode=0: 무헤드 모드(주변 환경 기준으로 방향 조종)
+# debug=0: 디버그 출력 최소화
+# drone 모듈은 01Studio pyDrone 전용 펌웨어에서 제공됩니다.
+try:
+    import drone                            # 전용 펌웨어에 포함된 비행 제어 모듈
+    d = drone.DRONE(flightmode=0, debug=0)  # 비행 제어 객체 생성
+    DRONE_READY = True                      # 비행 제어 사용 가능
+    print("[초기화] pyDrone 비행 제어 모듈 준비 완료")
+except Exception as e:
+    d = None                                # 객체 생성 실패
+    DRONE_READY = False                     # 비행 제어 사용 불가
+    print("[오류] 비행 제어 모듈 초기화 실패:", e)
+    print("[안내] 01Studio pyDrone 전용 펌웨어를 확인하세요.")
+
+# ============================================================
+# 3. BLE 주변 장치 생성
+# ============================================================
+
+ble = bluetooth.BLE()                       # ESP32 BLE 기능 활성화
+peripheral = ble_simple_peripheral.BLESimplePeripheral(
+    ble,
+    name=DEVICE_NAME                         # BLE 광고 이름 설정
+)
+
+is_flying = False                            # 현재 비행 상태
+is_emergency_stopped = False                 # 비상 정지 잠금 상태
+last_rx_time = time.ticks_ms()               # 마지막 데이터 수신 시각
+timeout_reported = False                     # 타임아웃 중복 로그 방지
+
+# ============================================================
+# 4. 공통 로그 함수
+# ============================================================
+
+def log(message):
+    """시간과 함께 한국어 로그를 출력하는 함수"""
+    print("[{} ms] {}".format(time.ticks_ms(), message))
+
+
+# ============================================================
+# 5. 센서 보정 함수
+# ============================================================
+
+def do_calibration(timeout_ms=20000):
+    """기체의 IMU 센서 보정이 완료될 때까지 대기하는 함수"""
+
+    if not DRONE_READY:
+        log("비행 제어 모듈이 없어 센서 보정을 할 수 없습니다.")
+        return False
+
+    log("센서 보정을 시작합니다. 기체를 수평으로 놓아주세요.")
+    start = time.ticks_ms()
+
+    try:
+        while time.ticks_diff(time.ticks_ms(), start) < timeout_ms:
+            cal_data = d.read_cal_data()     # 센서 보정 진행 데이터 읽기
+            log("센서 보정 데이터: {}".format(cal_data))
+
+            if d.read_calibrated():          # 보정 완료 여부 확인
+                log("센서 보정이 완료되었습니다.")
+                return True
+
+            time.sleep_ms(100)               # 0.1초 대기
+
+        log("센서 보정 시간이 초과되었습니다.")
+        return False
+
+    except Exception as e:
+        log("센서 보정 중 오류: {}".format(e))
+        return False
+
+
+# ============================================================
+# 6. 조이스틱 데이터 변환 함수
+# ============================================================
+
+def convert_stick_value(value):
+    """RC 앱의 조이스틱 바이트를 -100~100 범위로 변환하는 함수"""
+
+    # 01Studio 공식 BLE 예제의 중앙 데드존 처리
+    if 100 < value < 155:
+        return 0                            # 중앙 구간은 중립값
+
+    elif value <= 100:
+        return value - 100                  # 아래쪽 범위: -100~0
+
+    else:
+        return value - 155                  # 위쪽 범위: 0~100
+
+
+# ============================================================
+# 7. 착륙 함수
+# ============================================================
+
+def do_landing():
+    """공식 landing() API로 천천히 착륙시키는 함수"""
+
+    global is_flying
+
+    if not DRONE_READY:
+        log("비행 제어 모듈이 없어 착륙할 수 없습니다.")
+        return
+
+    try:
+        log("착륙을 시작합니다.")
+        d.landing()                         # 완만한 착륙 명령
+        is_flying = False                   # 착륙 명령 전달 후 상태 변경
+        log("착륙 명령을 전달했습니다.")
+
+    except Exception as e:
+        log("착륙 처리 중 오류: {}".format(e))
+
+
+# ============================================================
+# 8. 비상 정지 함수
+# ============================================================
+
+def emergency_stop():
+    """긴급 상황에서 모든 모터를 즉시 정지시키는 함수"""
+
+    global is_flying, is_emergency_stopped
+
+    if not DRONE_READY:
+        log("비행 제어 모듈이 없어 비상 정지를 할 수 없습니다.")
+        return
+
+    try:
+        d.stop()                            # 공식 API: 모든 모터 즉시 정지
+        is_flying = False                   # 비행 상태 해제
+        is_emergency_stopped = True         # 재부팅 전까지 조종 잠금
+        log("비상 정지: 모든 모터 정지 명령을 전달했습니다.")
+
+    except Exception as e:
+        log("비상 정지 중 오류: {}".format(e))
+
+
+# ============================================================
+# 9. BLE 수신 및 드론 제어 함수
+# ============================================================
+
+def on_rx(data):
+    """스마트폰에서 BLE 데이터가 수신되면 실행되는 콜백 함수"""
+
+    global last_rx_time, timeout_reported
+    global is_flying, is_emergency_stopped
+
+    try:
+        # read[5]를 사용하기 전에 데이터 길이부터 검사
+        if len(data) < PACKET_MIN_LENGTH:
+            log("패킷 길이 오류: {}바이트 수신".format(len(data)))
+            log("최소 6바이트가 필요합니다. 원본 데이터: {}".format(data))
+            return
+
+        last_rx_time = time.ticks_ms()      # 마지막 수신 시각 갱신
+        timeout_reported = False            # 타임아웃 상태 초기화
+
+        # 수신 데이터를 16진수 문자열로 출력
+        hex_data = " ".join("{:02X}".format(v) for v in data)
+        log("블루투스 수신 데이터: {}".format(hex_data))
+
+        # 바이트 1~4를 네 가지 조종축으로 변환
+        rol = convert_stick_value(data[1])  # Roll: 좌우 기울기
+        pit = convert_stick_value(data[2])  # Pitch: 앞뒤 기울기
+        yaw = convert_stick_value(data[3])  # Yaw: 좌우 회전
+        thr = convert_stick_value(data[4])  # Throttle: 상승/하강
+
+        command = data[5]                   # 마지막 바이트에서 버튼 명령 읽기
+
+        log("Roll(좌우): {}".format(rol))
+        log("Pitch(앞뒤): {}".format(pit))
+        log("Yaw(회전): {}".format(yaw))
+        log("Throttle(상하): {}".format(thr))
+        log("명령 코드: {} (0x{:02X})".format(command, command))
+
+        if not DRONE_READY:
+            log("비행 제어 모듈이 준비되지 않아 명령을 실행하지 않습니다.")
+            return
+
+        # 비상 정지는 가장 먼저 검사
+        if command == CMD_STOP:
+            emergency_stop()
+            return
+
+        # 비상 정지 후에는 재부팅 전까지 일반 조종 명령 차단
+        if is_emergency_stopped:
+            log("비상 정지 상태입니다. 재부팅 전까지 조종을 차단합니다.")
+            return
+
+        # 이륙 명령
+        if command == CMD_TAKE_OFF:
+            if not d.read_calibrated():
+                log("센서 보정이 완료되지 않아 이륙을 차단합니다.")
+                return
+
+            if not is_flying:
+                log("이륙 명령: 목표 높이 120cm")
+                d.take_off(distance=120)    # 공식 API: 이륙 후 목표 높이 유지
+                is_flying = True
+            else:
+                log("이미 비행 중입니다. 중복 이륙을 무시합니다.")
+            return
+
+        # 착륙 명령
+        elif command == CMD_LANDING:
+            do_landing()
+            return
+
+        # 센서 보정 명령
+        elif command == CMD_CALIBRATION:
+            if is_flying:
+                log("비행 중에는 센서 보정을 실행하지 않습니다.")
+            else:
+                do_calibration()
+            return
+
+        # 스마트폰 앱의 버튼 1
+        elif command == CMD_BUTTON_1:
+            log("스마트폰 버튼 1이 눌렸습니다.")
+
+        # 스마트폰 앱의 버튼 2
+        elif command == CMD_BUTTON_2:
+            log("스마트폰 버튼 2가 눌렸습니다.")
+
+        # 지상에서는 조종축 입력을 적용하지 않음
+        if not is_flying:
+            log("지상 대기 상태입니다. 이륙 명령을 기다립니다.")
+            return
+
+        # 비행 중 네 축의 조종값을 비행 제어기에 전달
+        d.control(rol=rol, pit=pit, yaw=yaw, thr=thr)
+
+        if rol == 0 and pit == 0 and yaw == 0 and thr == 0:
+            log("조종축 중립 입력: 비행 제어기의 호버링 유지 기능에 맡깁니다.")
+
+    except Exception as e:
+        log("BLE 데이터 처리 중 예외 발생: {}".format(e))
+
+
+# ============================================================
+# 10. BLE 통신 타임아웃 감시 함수
+# ============================================================
+
+def check_ble_timeout():
+    """비행 중 BLE 조종 데이터가 끊겼는지 확인하는 함수"""
+
+    global timeout_reported
+
+    if not is_flying or is_emergency_stopped or timeout_reported:
+        return
+
+    elapsed = time.ticks_diff(time.ticks_ms(), last_rx_time)
+
+    if elapsed > BLE_TIMEOUT_MS:
+        timeout_reported = True
+        log("BLE 데이터 수신 시간 초과: 조종축을 중립으로 변경합니다.")
+
+        try:
+            d.control(rol=0, pit=0, yaw=0, thr=0)  # 중립 조종값 전달
+        except Exception as e:
+            log("중립 조종값 전달 실패: {}".format(e))
+
+
+# ============================================================
+# 11. 프로그램 실행
+# ============================================================
+
+try:
+    log("블루투스 드론 제어 프로그램을 시작합니다.")
+    log("BLE 장치 이름: {}".format(DEVICE_NAME))
+
+    if DRONE_READY:
+        calibration_success = do_calibration()  # 시작 시 센서 보정
+        if not calibration_success:
+            log("센서 보정 실패: 이륙 명령은 실행되지 않습니다.")
+    else:
+        log("BLE 통신만 가능하며 실제 비행 제어는 비활성 상태입니다.")
+        log("01Studio pyDrone 전용 펌웨어 설치 여부를 확인하세요.")
+
+    peripheral.on_write(on_rx)              # BLE 수신 콜백 등록
+
+    log("블루투스 주변 장치 준비 완료")
+    log("스마트폰에서 '{}' 장치에 연결하세요.".format(DEVICE_NAME))
+    log("버튼 1, 버튼 2, 이륙, 착륙, 정지 명령을 기다립니다.")
+
+    while True:
+        check_ble_timeout()                 # 통신 시간 초과 감시
+        time.sleep_ms(20)                   # 짧은 대기로 CPU 점유율 완화
+
+except KeyboardInterrupt:
+    log("사용자 요청으로 프로그램을 종료합니다.")
+
+    if DRONE_READY and is_flying:
+        try:
+            d.landing()                     # 일반 종료 시 정상 착륙 시도
+            log("종료 전 착륙 명령을 전달했습니다.")
+        except Exception as e:
+            log("종료 중 착륙 명령 실패: {}".format(e))
+
+except Exception as e:
+    log("프로그램에서 치명적인 오류 발생: {}".format(e))
+
+    if DRONE_READY:
+        try:
+            d.stop()                        # 예외 발생 시 공식 정지 API 실행
+            log("오류 대응으로 모터 정지 명령을 전달했습니다.")
+        except Exception as stop_error:
+            log("모터 정지 명령도 실패했습니다: {}".format(stop_error))
+
+finally:
+    log("블루투스 드론 제어 프로그램이 종료되었습니다.")</code></pre>
+  <div class="callout danger"><b>중요한 안전 한계:</b> 통신 타임아웃 때 중립 입력을 보내는 것은 완전한 failsafe가 아닙니다. 통신이 끊긴 상태에서 기체가 안전하게 착륙하도록 하려면 비행 컨트롤러의 failsafe 설정과 검증된 착륙 동작이 필요합니다. 비상 정지 역시 모터를 즉시 정지시키는지 라이브러리 구현을 확인해야 합니다.</div>
+</section>
+
+<section id="safety">
+  <div class="kicker">08 · SAFETY & DEBUGGING</div><h2 class="section-title">예외 처리와 실습 전 안전 점검</h2>
+  <div class="grid">
+    <article class="card"><h3>① 패킷 길이 오류</h3><p class="small muted">6바이트가 아닌 데이터는 인덱스 접근 전에 거부합니다. 기존 <code>IndexError</code>의 직접적인 원인을 방지합니다.</p></article>
+    <article class="card"><h3>② BLE 통신 시간 초과</h3><p class="small muted">마지막 패킷 수신 시각을 기억하고 일정 시간 입력이 없으면 중립 입력을 요청합니다.</p></article>
+    <article class="card"><h3>③ 조종값 범위 제한</h3><p class="small muted"><code>clamp()</code>로 조종값을 설정 범위 안으로 제한합니다. 실제 허용 범위는 라이브러리 사양을 확인해야 합니다.</p></article>
+    <article class="card"><h3>④ 센서 보정 시간 제한</h3><p class="small muted">보정 완료가 되지 않아도 무한 반복하지 않고 제한 시간 후 실패를 반환합니다.</p></article>
+    <article class="card"><h3>⑤ 콜백과 제어 루프 분리</h3><p class="small muted">BLE 콜백에서는 데이터를 저장하고, 메인 루프에서 드론 API를 실행해 처리 구조를 단순화합니다.</p></article>
+    <article class="card"><h3>⑥ 비행 전 안전 확인</h3><p class="small muted">프로펠러 분리 상태에서 통신·명령을 먼저 확인하고, 이후 보호 공간과 낮은 출력에서 단계적으로 시험합니다.</p></article>
+  </div>
+  <h3>실습 체크리스트</h3>
+  <div class="card full">
+    <label><input type="checkbox"> BLE 장치 이름 <code>aloha_01</code>가 검색되는가?</label><br>
+    <label><input type="checkbox"> 스마트폰 앱의 Write 특성에 연결했는가?</label><br>
+    <label><input type="checkbox"> 앱이 Text가 아닌 HEX 바이트를 전송하는지 확인했는가?</label><br>
+    <label><input type="checkbox"> 수신 데이터가 정확히 6바이트인가?</label><br>
+    <label><input type="checkbox"> 각 조종축의 중립값과 최대·최소 범위를 확인했는가?</label><br>
+    <label><input type="checkbox"> 이륙·착륙·비상 정지 명령을 프로펠러 분리 상태에서 검증했는가?</label><br>
+    <label><input type="checkbox"> 실제 착륙 API와 통신 끊김 failsafe를 확인했는가?</label>
+  </div>
+  <details><summary>왜 기존 코드에서 IndexError가 발생했나요?</summary><p>스마트폰에서 문자 '1' 한 글자만 보내면 수신 데이터 길이는 1바이트입니다. 그런데 기존 코드는 read[1]부터 read[5]까지 접근하므로 존재하지 않는 인덱스에서 오류가 발생합니다. 먼저 <code>len(data)</code>로 패킷 길이를 검사해야 합니다.</p></details>
+  <details><summary>호버링과 중립 입력은 같은 의미인가요?</summary><p>같지 않습니다. 중립 입력은 조종 명령의 Roll, Pitch, Yaw, Throttle을 0으로 전달하는 것입니다. 실제 호버링은 기체가 자세와 고도를 안정적으로 유지해야 하며, 센서·비행 제어기·고도 유지 기능의 지원 여부에 달려 있습니다.</p></details>
+  <details><summary>왜 착륙 함수를 코드에서 임의로 호출하지 않았나요?</summary><p>제공된 기존 코드에는 d.take_off()만 확인되고 착륙 API 이름과 인자 형식은 확인되지 않았습니다. 존재하지 않는 함수를 추측해 호출하면 AttributeError가 발생하거나 잘못된 제어가 될 수 있으므로 공식 라이브러리 구현을 확인한 뒤 연결해야 합니다.</p></details>
+</section>
+</main>
+<footer class="footer wrap">ALOHA CLASS · ESP32 MicroPython · BLE Drone Control<br>교육용 시뮬레이션 및 코드 예제입니다. 실제 비행 전 기체·펌웨어·라이브러리 사양을 확인하세요.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const slider=$("#decSlider");
+function updateConvert(){const n=Number(slider.value);$("#decVal").textContent=n;$("#hexVal").textContent=n.toString(16).toUpperCase().padStart(2,"0");$("#binVal").textContent=n.toString(2).padStart(8,"0")}
+slider.addEventListener("input",updateConvert);updateConvert();
+
+const names={1:"버튼 1",2:"버튼 2",24:"이륙",72:"착륙",40:"센서 보정",136:"비상 정지"};
+const hex=n=>n.toString(16).toUpperCase().padStart(2,"0");
+function addLog(msg){const el=$("#demoLog");el.innerHTML+=`<br>${new Date().toLocaleTimeString("ko-KR")} · ${msg}`;el.scrollTop=el.scrollHeight}
+function sendCommand(cmd){
+  const packet=[100,100,100,100,100,cmd].map(hex).join(" ");
+  $("#phoneData").textContent=packet;$("#packet").textContent=packet;
+  $("#demoStatus").textContent=`${names[cmd]} 명령을 패킷으로 구성했습니다.`;
+  addLog(`[스마트폰] ${names[cmd]} 입력 → HEX [${packet}]`);
+  if(window.gsap){
+    gsap.fromTo("#packet",{opacity:.25,x:-45,scale:.9},{opacity:1,x:0,scale:1,duration:.35,ease:"power2.out"});
+    gsap.fromTo("#signal",{opacity:1,scaleX:.2},{opacity:0,scaleX:1,duration:.8,ease:"power2.out"});gsap.fromTo("#dataTrail:after",{left:"0%",opacity:1},{left:"100%",opacity:0,duration:.85,ease:"power1.inOut"});
+    gsap.fromTo("#drone",{y:0,rotate:0},{y:cmd===24?-16:cmd===72?10:0,rotate:cmd===1?-8:cmd===136?0:0,duration:.65,yoyo:true,repeat:1});
+    gsap.fromTo("#stickKnob",{x:0,y:0},{x:cmd===1?12:0,y:cmd===24?-10:cmd===72?10:0,duration:.3,yoyo:true,repeat:1});
+  }
+  addLog(`[BLE] ${packet} 전송 → ESP32 수신`); $("#packet").textContent=packet;
+  addLog(`[ESP32] 6바이트 패킷 길이 확인 완료`);
+  addLog(`[MicroPython] read[5] = ${cmd} (0x${hex(cmd)})`);
+  if(cmd===136){$("#droneState").textContent="비상 정지 명령 수신";$("#demoStatus").textContent="정지 명령을 해석했습니다. 실제 모터 정지 여부는 펌웨어 구현에 따릅니다.";addLog("[제어] d.stop() 호출 분기 실행");}
+  else if(cmd===24){$("#droneState").textContent="이륙 요청";addLog("[제어] d.take_off(distance=120) 호출 분기");}
+  else if(cmd===72){$("#droneState").textContent="착륙 요청";addLog("[제어] d.landing() 호출 분기");}
+  else if(cmd===40){$("#droneState").textContent="센서 보정 요청";addLog("[제어] 센서 보정 함수 실행 분기");}
+  else{$("#droneState").textContent=`${names[cmd]} 이벤트`;addLog(`[제어] ${names[cmd]} 이벤트 처리`);}
+}
+document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("click",()=>sendCommand(Number(b.dataset.cmd))));
+if(window.gsap){gsap.from(".hero h1",{y:25,opacity:0,duration:.8,ease:"power3.out"});gsap.from(".hero .lead",{y:15,opacity:0,delay:.2,duration:.7});}
+function copyCode(){const text=$("#sourceCode").innerText;navigator.clipboard?.writeText(text).then(()=>alert("MicroPython 코드가 복사되었습니다.")).catch(()=>alert("복사 권한이 없습니다. 코드를 직접 선택해 복사해 주세요."));}
+</script>
+</body>
+</html>
