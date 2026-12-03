@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081426">
+<title>ESP32 MicroPython | Wi-Fi 통신 강의 노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{--bg:#081426;--panel:#101f35;--panel2:#142741;--line:#263b57;--text:#eaf2ff;--muted:#9bb0ca;--cyan:#42d7f5;--blue:#5795ff;--green:#5de0a2;--orange:#ffbd69;--red:#ff6e78;--purple:#b69aff;--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 80% 0%,#15345a 0,transparent 34%),var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic",sans-serif;line-height:1.7}
+a{color:var(--cyan)}button{font:inherit;cursor:pointer}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+.hero{padding:68px 0 42px;position:relative;overflow:hidden}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.14em;font-size:.78rem}.hero h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.1;margin:14px 0 18px;letter-spacing:-.05em}.hero h1 span{color:var(--cyan)}.lead{font-size:1.1rem;color:#c4d3e7;max-width:760px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.chip{border:1px solid #38516e;background:#142943;color:#cce7ff;border-radius:999px;padding:6px 12px;font-size:.82rem}
+.hero-art{position:absolute;right:2%;top:55px;width:220px;opacity:.75;pointer-events:none}.hero-art svg{width:100%;filter:drop-shadow(0 0 28px #42d7f555)}
+nav{position:sticky;top:0;z-index:20;background:#081426dd;backdrop-filter:blur(16px);border-block:1px solid #263b57}.navin{display:flex;gap:7px;overflow:auto;padding:10px 0;scrollbar-width:none}.navin a{white-space:nowrap;text-decoration:none;color:#b7c9df;padding:7px 11px;border-radius:10px;font-size:.86rem}.navin a:hover{background:#1b3451;color:white}
+section{padding:46px 0;border-bottom:1px solid #20344d}.kicker{color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.12em}.section-title{font-size:clamp(1.55rem,4vw,2.3rem);letter-spacing:-.035em;margin:5px 0 10px}.desc{color:var(--muted);max-width:840px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{grid-column:span 6;background:linear-gradient(145deg,#142741,#0e1d31);border:1px solid var(--line);border-radius:var(--radius);padding:21px;min-width:0}.card.full{grid-column:1/-1}.card.third{grid-column:span 4}.card h3{margin:0 0 8px;font-size:1.08rem}.muted{color:var(--muted)}.small{font-size:.88rem}.callout{border-left:3px solid var(--cyan);background:#102a40;padding:14px 16px;border-radius:0 12px 12px 0;color:#d9eaff;margin:16px 0}.warn{border-left-color:var(--orange);background:#332918}.danger{border-left-color:var(--red);background:#351e2a}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #2a405a}th{color:#9fc4e8;font-weight:700;background:#142943}td{color:#d7e3f2}code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#9fe8ff}pre{margin:0;white-space:pre;overflow:auto;background:#07111f;border:1px solid #243951;border-radius:14px;padding:18px;color:#d8e8f7;font-size:.82rem;line-height:1.6;tab-size:4}pre code{color:inherit}.codehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.copy{border:1px solid #42607f;background:#183451;color:#dff4ff;padding:7px 11px;border-radius:9px;font-size:.82rem}.copy:hover{background:#245078}
+.bytes{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:18px 0}.byte{background:#1b3552;border:1px solid #3b5878;border-radius:12px;text-align:center;padding:12px 4px}.byte strong{display:block;font:800 1.15rem ui-monospace,monospace;color:var(--cyan)}.byte small{color:#b4c8de;font-size:.68rem}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:12px;margin:20px 0}.node{background:#142b46;border:1px solid #355477;border-radius:16px;padding:18px 12px;text-align:center;min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}.node .emoji{font-size:1.9rem}.arrow{font-size:1.7rem;color:var(--cyan);animation:pulseArrow 1.4s infinite}@keyframes pulseArrow{50%{transform:translateX(5px);opacity:.55}}
+.conversion{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.conversion>div{background:#0b1929;border:1px solid #2c4561;border-radius:13px;padding:14px}.conversion b{display:block;color:var(--muted);font-size:.76rem}.conversion strong{font:800 1.4rem ui-monospace,monospace;color:var(--green)}
+.range{width:100%;accent-color:var(--cyan)}.rangeval{font-size:1.3rem;font-weight:800;color:var(--cyan)}
+.command-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 22px}.command-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:linear-gradient(145deg,#142741,#0e1d31);min-width:0}.command-card h4{margin:10px 0 4px;font-size:1rem;color:var(--text)}.command-card p{margin:8px 0;color:var(--muted);font-size:.83rem;line-height:1.55}.command-card code{font-size:.72rem;overflow-wrap:anywhere;color:#9fe8ff}.command-tag{display:inline-block;border-radius:999px;padding:4px 9px;background:#203b59;color:#cce7ff;border:1px solid #385674;font-size:.68rem;font-weight:700}.command-tag.danger{background:#3b202d;color:#ff9da4;border-color:#74404c}.command-tag.success{background:#173b38;color:#79e8b5;border-color:#2b655a}.hex-value{font:800 26px/1.3 ui-monospace,monospace;color:var(--cyan)}
+details{background:#102139;border:1px solid #2c4561;border-radius:13px;padding:13px 16px;margin:10px 0}summary{cursor:pointer;font-weight:700;color:#dcecff}details p{color:var(--muted);margin-bottom:0}
+.footer{padding:35px 0 55px;color:#91a8c3;text-align:center;font-size:.85rem}
+@media(max-width:760px){.hero{padding-top:45px}.hero-art{width:110px;right:-5px;top:30px;opacity:.3}.hero h1{max-width:90%}.card,.card.third{grid-column:1/-1}.flow{grid-template-columns:1fr;gap:6px}.arrow{transform:rotate(90deg);text-align:center}.bytes{gap:4px}.byte{padding:8px 2px}.conversion{grid-template-columns:1fr}.command-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.command-card-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <div class="eyebrow">ESP32 · MICROPYTHON · AIOT CLASS</div>
+  <h1>ESP32로 배우는<br><span>Wi-Fi 통신</span></h1>
+  <p class="lead">공유기에 접속하는 STA 모드부터 ESP32가 직접 Wi-Fi를 만드는 AP 모드, 소켓 기반 HTTP 웹 서버, WebSocket 실시간 채팅까지 - 09.WiFi 폴더의 예제 6개를 순서대로 따라가며 이해하는 실습형 강의 노트입니다.</p>
+  <div class="chips"><span class="chip">network 모듈</span><span class="chip">STA / AP 모드</span><span class="chip">socket</span><span class="chip">HTTP</span><span class="chip">WebSocket</span></div>
+  <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 220 160" fill="none"><circle cx="110" cy="130" r="10" fill="#42d7f5"/><path d="M60 130a50 50 0 0 1 100 0" stroke="#5795ff" stroke-width="6" fill="none"/><path d="M35 130a75 75 0 0 1 150 0" stroke="#42d7f5" stroke-width="6" fill="none" opacity=".6"/><path d="M10 130a100 100 0 0 1 200 0" stroke="#5795ff" stroke-width="6" fill="none" opacity=".3"/></svg></div>
+</header>
+<nav><div class="wrap navin"><a href="#overview">통신 개념</a><a href="#scan">공유기 검색</a><a href="#connect">공유기 접속</a><a href="#staticip">고정 IP</a><a href="#ap">AP 모드</a><a href="#webserver">HTTP 웹서버</a><a href="#chat">실시간 채팅</a><a href="#summary">코드 요약</a><a href="#safety">안전·디버깅</a></div></nav>
+<main class="wrap">
+
+<section id="overview">
+  <div class="kicker">01 · SYSTEM OVERVIEW</div><h2 class="section-title">ESP32는 Wi-Fi를 두 가지 역할로 쓸 수 있습니다</h2>
+  <p class="desc">MicroPython의 <code>network</code> 모듈은 ESP32의 Wi-Fi 칩을 <b>STA(Station)</b> 또는 <b>AP(Access Point)</b> 인터페이스로 동작시킵니다. STA는 스마트폰처럼 기존 공유기에 "접속"하고, AP는 공유기처럼 Wi-Fi를 직접 "생성"합니다. 같은 인터페이스 위에서 <code>socket</code> 모듈로 HTTP 서버와 실시간 채팅(WebSocket) 서버까지 만들 수 있습니다.</p>
+  <div class="flow">
+    <div class="node"><div class="emoji">📶</div><b>기존 공유기</b><small class="muted">DW2F2G 등</small></div><div class="arrow">⇄</div>
+    <div class="node"><div class="emoji">🔧</div><b>ESP32 STA 모드</b><small class="muted">network.STA_IF</small></div><div class="arrow">➜</div>
+    <div class="node"><div class="emoji">🌐</div><b>인터넷 / 서버 연동</b><small class="muted">IP 자동/고정 할당</small></div>
+  </div>
+  <div class="flow">
+    <div class="node"><div class="emoji">📱</div><b>스마트폰 · PC</b><small class="muted">Wi-Fi 목록에서 검색</small></div><div class="arrow">⇄</div>
+    <div class="node"><div class="emoji" style="color:var(--cyan)">🛰️</div><b>ESP32 AP 모드</b><small class="muted">network.AP_IF</small></div><div class="arrow">➜</div>
+    <div class="node"><div class="emoji">💬</div><b>웹서버 / 채팅</b><small class="muted">socket 기반</small></div>
+  </div>
+  <div class="callout"><b>핵심:</b> STA/AP는 "Wi-Fi에 연결되는 방법"을 정하고, 그 위에서 실제 데이터를 주고받는 것은 <code>socket</code>(HTTP, WebSocket) 모듈의 역할입니다. 두 가지는 별개의 레이어입니다.</div>
+  <div class="grid">
+    <article class="card third"><h3>📡 STA 모드</h3><p class="small muted">ESP32가 <code>network.STA_IF</code>로 기존 공유기에 접속합니다. 공유기가 DHCP로 IP를 자동 할당하거나, 직접 고정 IP를 지정할 수 있습니다.</p></article>
+    <article class="card third"><h3>🛰️ AP 모드</h3><p class="small muted">ESP32가 <code>network.AP_IF</code>로 스스로 Wi-Fi 네트워크를 만듭니다. 기본 IP는 <code>192.168.4.1</code>이며 별도 공유기가 필요 없습니다.</p></article>
+    <article class="card third"><h3>🔌 소켓 통신</h3><p class="small muted">STA든 AP든 연결만 되면 <code>socket</code>으로 TCP 통신을 할 수 있습니다. HTTP 웹서버와 WebSocket 채팅은 모두 소켓 위에서 동작합니다.</p></article>
+  </div>
+  <h3>STA 모드 vs AP 모드 비교</h3>
+  <table><thead><tr><th>구분</th><th>STA 모드</th><th>AP 모드</th></tr></thead><tbody>
+  <tr><td>역할</td><td>공유기에 접속하는 클라이언트</td><td>직접 Wi-Fi를 만드는 공유기</td></tr>
+  <tr><td>인터페이스</td><td><code>network.WLAN(network.STA_IF)</code></td><td><code>network.WLAN(network.AP_IF)</code></td></tr>
+  <tr><td>필요 조건</td><td>주변에 접속할 공유기(SSID/비밀번호)가 있어야 함</td><td>공유기 없이 ESP32 단독으로 동작</td></tr>
+  <tr><td>기본 IP</td><td>공유기가 DHCP로 할당(가변) 또는 고정 IP 설정</td><td>기본 <code>192.168.4.1</code></td></tr>
+  <tr><td>인터넷 사용</td><td>공유기를 통해 가능</td><td>기본적으로 불가(로컬 통신만)</td></tr>
+  <tr><td>활용 예</td><td>서버에 센서값 전송, 시간 동기화</td><td>드론 조종, 웹서버/채팅처럼 스마트폰 직접 제어</td></tr>
+  </tbody></table>
+</section>
+
+<section id="scan">
+  <div class="kicker">02 · 8-1.wifi 통신.py</div><h2 class="section-title">주변 Wi-Fi 공유기 검색(Scan)</h2>
+  <p class="desc">STA 인터페이스를 활성화하면 <code>scan()</code>으로 주변 Wi-Fi 목록을 검색할 수 있습니다. 결과는 <code>(ssid, bssid, channel, RSSI, authmode, hidden)</code> 형태의 튜플 리스트입니다.</p>
+  <div class="grid">
+    <article class="card"><h3>scan() 결과 항목</h3><table><tbody>
+      <tr><td><code>ssid</code></td><td>Wi-Fi 이름</td></tr>
+      <tr><td><code>bssid</code></td><td>공유기 MAC 주소(6바이트)</td></tr>
+      <tr><td><code>channel</code></td><td>사용 중인 무선 채널 번호</td></tr>
+      <tr><td><code>RSSI</code></td><td>신호 세기(dBm). 0에 가까울수록 강함(-40 > -90)</td></tr>
+      <tr><td><code>authmode</code></td><td>보안 방식 번호(아래 표 참고)</td></tr>
+      <tr><td><code>hidden</code></td><td>숨김 네트워크 여부</td></tr>
+    </tbody></table></article>
+    <article class="card"><h3>authmode 번호 → 보안 방식</h3><table><thead><tr><th>번호</th><th>보안 방식</th></tr></thead><tbody>
+      <tr><td>0</td><td>Open(비밀번호 없음)</td></tr>
+      <tr><td>1</td><td>WEP</td></tr>
+      <tr><td>2</td><td>WPA-PSK</td></tr>
+      <tr><td>3</td><td>WPA2-PSK</td></tr>
+      <tr><td>4</td><td>WPA/WPA2-PSK</td></tr>
+    </tbody></table><p class="small muted">목록에 없는 번호는 코드에서 "Unknown"으로 처리합니다.</p></article>
+  </div>
+  <div class="codehead"><b>8-1.wifi 통신.py</b><button class="copy" onclick="copyCode('code-8-1')">코드 복사</button></div>
+  <pre><code id="code-8-1">"""
+==================================================
+ESP32 MicroPython - Wi-Fi 주변 공유기 검색 (Scan)
+==================================================
+
+[Wi-Fi 스테이션(STA) 모드란?]
+- ESP32가 스마트폰처럼 기존 Wi-Fi 공유기에 접속하는 모드
+- network.WLAN(network.STA_IF) 로 STA 인터페이스를 만듦
+- scan() 으로 주변에 있는 Wi-Fi 네트워크 목록을 검색할 수 있음
+
+[검색 결과 항목]
+- SSID    : Wi-Fi 이름
+- BSSID   : 공유기의 MAC 주소 (고유 하드웨어 주소)
+- Channel : 사용 중인 무선 채널 번호
+- RSSI    : 수신 신호 세기(dBm), 0에 가까울수록(-40 &gt; -90) 신호가 강함
+- Auth    : 보안 방식 (Open, WEP, WPA-PSK, WPA2-PSK, WPA/WPA2-PSK)
+- hidden  : 숨김 네트워크 여부
+
+[프로그램 설명]
+- ESP32 주변의 Wi-Fi 네트워크를 검색하여
+  이름, 보안 방식, 채널, 신호 세기, BSSID를 콘솔에 출력
+==================================================
+"""
+
+print("Scanning for WiFi networks, please wait...")
+print("")
+
+import network
+
+# ==========================================
+# 1. STA 인터페이스 활성화
+# ==========================================
+
+# Wi-Fi 스테이션(STA) 객체 생성 후 활성화 (검색을 하려면 먼저 켜야 함)
+sta_if = network.WLAN(network.STA_IF)
+sta_if.active(True)
+
+# scan() 결과의 authmode 숫자에 대응하는 보안 방식 이름 목록
+authmodes = ['Open', 'WEP', 'WPA-PSK', 'WPA2-PSK', 'WPA/WPA2-PSK']
+
+# ==========================================
+# 2. 네트워크 검색 및 출력
+# ==========================================
+
+# scan() 은 (ssid, bssid, channel, RSSI, authmode, hidden) 튜플 리스트를 반환
+for (ssid, bssid, channel, RSSI, authmode, hidden) in sta_if.scan():
+    print("* {:s}".format(ssid))
+
+    # authmode 숫자를 보안 방식 이름으로 변환 (목록에 없으면 Unknown)
+    if 0 &lt;= authmode &lt; len(authmodes):
+        auth_desc = authmodes[authmode]
+    else:
+        auth_desc = "Unknown"
+
+    print("   - Auth: {} {}".format(auth_desc, '(hidden)' if hidden else ''))
+    print("   - Channel: {}".format(channel))
+    print("   - RSSI: {}".format(RSSI))
+
+    # BSSID(6바이트)를 xx:xx:xx:xx:xx:xx 형태로 출력
+    print("   - BSSID: {:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}".format(*bssid))
+    print()
+</code></pre>
+  <div class="callout"><b>읽는 순서:</b> ① <code>sta_if.active(True)</code>로 STA 인터페이스를 켜야 scan이 동작합니다 → ② <code>sta_if.scan()</code>이 튜플 리스트를 반환 → ③ <code>"{:02x}".format(*bssid)</code>로 MAC 주소 6바이트를 <code>xx:xx:xx:xx:xx:xx</code> 형태 문자열로 바꿉니다.</div>
+</section>
+
+<section id="connect">
+  <div class="kicker">03 · 8-2.wifi 통신.py</div><h2 class="section-title">공유기 접속(STA 모드) · DHCP 자동 IP</h2>
+  <p class="desc">STA 인터페이스로 지정한 SSID/비밀번호의 공유기에 접속합니다. 접속에 성공하면 공유기(DHCP)가 IP 주소를 자동으로 할당합니다.</p>
+  <div class="codehead"><b>8-2.wifi 통신.py</b><button class="copy" onclick="copyCode('code-8-2')">코드 복사</button></div>
+  <pre><code id="code-8-2">"""
+==================================================
+ESP32 MicroPython - Wi-Fi 공유기 접속 (STA 모드)
+==================================================
+
+[Wi-Fi 스테이션(STA) 모드란?]
+- ESP32가 스마트폰처럼 기존 Wi-Fi 공유기에 접속하는 모드
+- 접속에 성공하면 공유기(DHCP)가 IP 주소를 자동으로 할당해 줌
+- 공유기를 통해 인터넷 사용 가능 (웹 요청, 메일 전송, 서버 연동 등)
+
+[ifconfig() 정보]
+- (IP 주소, 서브넷 마스크, 게이트웨이, DNS 서버) 튜플
+
+[프로그램 설명]
+- 지정한 SSID/비밀번호의 공유기에 접속
+- 이미 접속되어 있으면 접속 정보만 출력
+- 접속이 완료되면 할당받은 IP 정보를 콘솔에 출력
+
+[주의사항]
+- ssid, password 는 실제 사용하는 공유기 정보로 바꿔야 함
+- 비밀번호가 코드에 그대로 저장되므로 외부에 공유하지 않도록 주의
+==================================================
+"""
+
+import network
+import time
+
+# ==========================================
+# 1. 접속할 Wi-Fi 정보
+# ==========================================
+
+ssid = "DW2F2G"
+password = "00110055"
+
+# ==========================================
+# 2. Wi-Fi 접속 함수
+# ==========================================
+
+# 공유기에 접속하고 접속 정보를 출력하는 함수
+# - 접속에 성공하면 True 를 반환 (연결될 때까지 계속 대기)
+def wifi_connect():
+    # STA 인터페이스를 만들고 활성화
+    wlan = network.WLAN(network.STA_IF)
+    wlan.active(True)
+
+    # 아직 접속 전이면 접속 시도
+    if not wlan.isconnected():
+        print("Connecting to network...")
+        wlan.connect(ssid, password)
+
+        # 접속이 완료될 때까지 0.3초마다 확인
+        while not wlan.isconnected():
+            time.sleep_ms(300)
+
+        print("Connected to network:", wlan.ifconfig())
+        return True
+    else:
+        # 이미 접속되어 있으면 정보만 출력
+        print("Already connected to network:", wlan.ifconfig())
+        return True
+
+# ==========================================
+# 3. 메인 실행
+# ==========================================
+
+if wifi_connect():
+    pass
+</code></pre>
+  <div class="grid">
+    <article class="card"><h3>wifi_connect() 흐름</h3><ul class="small muted">
+      <li><code>wlan.isconnected()</code>로 이미 연결되어 있는지 먼저 확인합니다.</li>
+      <li>연결되어 있지 않으면 <code>wlan.connect(ssid, password)</code>로 접속을 시도합니다.</li>
+      <li><code>while not wlan.isconnected()</code>로 접속이 완료될 때까지 0.3초마다 반복 확인합니다.</li>
+      <li>완료되면 <code>wlan.ifconfig()</code>로 (IP, 서브넷, 게이트웨이, DNS)를 확인합니다.</li>
+    </ul></article>
+    <article class="card warn-card"><h3>⚠ 보안 주의</h3><p class="small muted"><code>ssid</code>, <code>password</code>가 코드에 평문으로 저장됩니다. 실습 코드를 외부(깃허브 등)에 공유할 때는 실제 비밀번호를 지우거나 별도 설정 파일로 분리하는 것이 안전합니다.</p></article>
+  </div>
+</section>
+
+<section id="staticip">
+  <div class="kicker">04 · 8-3.wifi 통신.py</div><h2 class="section-title">고정 IP(Static IP) 접속</h2>
+  <p class="desc">DHCP는 접속할 때마다 IP가 바뀔 수 있습니다. 서버처럼 "항상 같은 주소"가 필요한 장치는 <code>wlan.ifconfig()</code>에 원하는 네트워크 정보를 먼저 설정한 뒤 접속합니다.</p>
+  <table><thead><tr><th>설정 항목</th><th>예시 값</th><th>의미</th></tr></thead><tbody>
+    <tr><td>IP 주소</td><td><code>192.168.0.150</code></td><td>장치의 주소. 같은 네트워크의 다른 장치와 겹치면 안 됨</td></tr>
+    <tr><td>서브넷 마스크</td><td><code>255.255.254.0</code></td><td>같은 네트워크로 묶이는 범위를 정하는 값</td></tr>
+    <tr><td>게이트웨이</td><td><code>192.168.0.1</code></td><td>외부 네트워크(인터넷)로 나가는 출입구, 보통 공유기 주소</td></tr>
+    <tr><td>DNS 서버</td><td><code>8.8.8.8</code></td><td>도메인 이름을 IP로 바꿔 주는 서버(구글 공개 DNS)</td></tr>
+  </tbody></table>
+  <div class="codehead"><b>8-3.wifi 통신.py</b><button class="copy" onclick="copyCode('code-8-3')">코드 복사</button></div>
+  <pre><code id="code-8-3">"""
+==================================================
+ESP32 MicroPython - Wi-Fi 고정 IP 접속 (STA 모드)
+==================================================
+
+[고정 IP(Static IP)란?]
+- 보통 공유기가 DHCP로 IP를 자동 할당하지만, 접속할 때마다 IP가 바뀔 수 있음
+- 고정 IP는 사용자가 직접 지정한 IP 주소를 항상 사용하는 방식
+- 서버처럼 "항상 같은 주소로 접속"해야 하는 장치에 유용
+
+[네트워크 설정 항목]
+- IP 주소      : 장치의 주소 (공유기 대역 안에서 다른 장치와 겹치면 안 됨)
+- 서브넷 마스크: 같은 네트워크로 묶이는 범위를 정하는 값
+- 게이트웨이   : 외부 네트워크(인터넷)로 나가는 출입구, 보통 공유기 주소
+- DNS 서버     : 도메인 이름(예: google.com)을 IP로 바꿔 주는 서버
+                 (8.8.8.8 은 구글 공개 DNS)
+
+[프로그램 설명]
+- 고정 IP(192.168.0.150)를 먼저 설정한 뒤 공유기에 접속
+- 접속이 완료되면 SSID, IP, 서브넷, 게이트웨이, DNS 정보를 출력
+
+[주의사항]
+- ssid, password, IP 정보는 사용하는 네트워크에 맞게 수정해야 함
+- 공유기 안의 다른 장치와 IP 가 충돌하지 않도록 주의
+==================================================
+"""
+
+import network
+import time
+
+# ==========================================
+# 1. Wi-Fi 접속 정보
+# ==========================================
+
+# Wi-Fi 접속 정보
+ssid = "DW2F2G"
+password = "00110055"
+
+# ==========================================
+# 2. 고정 IP 정보
+# ==========================================
+
+# 고정 IP 설정
+static_ip = "192.168.0.150"
+subnet_mask = "255.255.254.0"
+gateway = "192.168.0.1"
+dns_server = "8.8.8.8"
+
+# ==========================================
+# 3. Wi-Fi 연결
+# ==========================================
+
+# Wi-Fi Station 객체 생성
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+
+# 기존 연결 해제
+if wlan.isconnected():
+    wlan.disconnect()
+    time.sleep(1)
+
+# 고정 IP 설정 : (IP, 서브넷 마스크, 게이트웨이, DNS)
+wlan.ifconfig((
+    static_ip,
+    subnet_mask,
+    gateway,
+    dns_server
+))
+
+# Wi-Fi 연결
+print("Connecting to Wi-Fi...")
+
+wlan.connect(ssid, password)
+
+# 연결이 완료될 때까지 1초마다 확인
+while not wlan.isconnected():
+    print("Connecting...")
+    time.sleep(1)
+
+# 연결 완료
+print("\nWi-Fi Connected!")
+
+# ==========================================
+# 4. 네트워크 정보 출력
+# ==========================================
+
+# 실제로 적용된 네트워크 정보 가져오기
+ip, subnet, gateway, dns = wlan.ifconfig()
+
+# 네트워크 정보 출력
+print("\n========== Wi-Fi Network Info ==========")
+
+print("SSID           :", ssid)
+print("IP Address     :", ip)
+print("Subnet Mask    :", subnet)
+print("Gateway        :", gateway)
+print("DNS Server     :", dns)
+
+print("========================================")
+
+</code></pre>
+  <div class="callout warn"><b>주의:</b> <code>wlan.ifconfig((ip, subnet, gateway, dns))</code>는 접속하기 전에 먼저 호출해야 합니다. 기존 연결이 있다면 <code>disconnect()</code> 후 새 설정을 적용하는 것이 안전합니다.</div>
+</section>
+
+<section id="ap">
+  <div class="kicker">05 · 8-4.wifi AP모드.py</div><h2 class="section-title">AP 모드 · ESP32가 직접 Wi-Fi 생성</h2>
+  <p class="desc">AP(Access Point) 모드는 ESP32가 스스로 Wi-Fi 네트워크를 만들어 스마트폰·노트북이 직접 접속하게 하는 방식입니다. 별도의 공유기 없이도 무선 통신이 가능합니다. 기본 IP는 <code>192.168.4.1</code>입니다.</p>
+  <div class="codehead"><b>8-4.wifi AP모드.py</b><button class="copy" onclick="copyCode('code-8-4')">코드 복사</button></div>
+  <pre><code id="code-8-4">
+"""
+==================================================
+ESP32 MicroPython - Wi-Fi AP 모드 (Access Point)
+==================================================
+
+[AP 모드란?]
+- AP(Access Point)는 무선 네트워크 접속 지점이라는 의미
+- ESP32가 직접 Wi-Fi 네트워크를 생성하는 모드
+- 스마트폰이나 노트북이 ESP32의 Wi-Fi에 직접 연결 가능
+- 별도의 Wi-Fi 공유기 없이 무선 통신 가능
+
+[STA 모드와 차이점]
+- STA 모드 : ESP32가 기존 Wi-Fi 공유기에 접속
+- AP 모드  : ESP32가 직접 Wi-Fi를 생성하고 제공
+
+[프로그램 설명]
+- ESP32를 AP 모드로 설정하여 "ALOHA-Wifi" 라는 Wi-Fi 네트워크를 생성
+- 스마트폰 Wi-Fi 목록에서 ALOHA-Wifi 를 찾아 접속할 수 있음
+- 설정된 SSID, IP 주소, 서브넷, 게이트웨이, DNS 정보를 콘솔에 출력
+- ESP32 기본 AP IP 주소는 192.168.4.1
+
+[주요 활용 사례]
+1. ESP32 드론 스마트폰 무선 제어
+2. 스마트폰과 ESP32 간 데이터 통신
+3. ESP32 웹 서버를 이용한 원격 제어
+4. IoT 기기의 초기 네트워크 설정
+5. 센서 데이터 및 장치 상태 모니터링
+
+[주의사항]
+- 기본적으로 AP 모드만으로는 인터넷 사용 불가
+- 별도의 비밀번호를 설정하지 않으면 공개 Wi-Fi로 생성
+- AP 모드에 연결된 기기끼리 로컬 네트워크 통신 가능
+
+==================================================
+"""
+
+import network
+import time
+
+# ==========================================
+# 1. AP 설정값
+# ==========================================
+
+# ESP32가 만들 Wi-Fi 이름 (스마트폰 Wi-Fi 목록에 표시됨)
+ap_ssid = "ALOHA-Wifi"
+
+# ==========================================
+# 2. AP 모드 설정 함수
+# ==========================================
+
+# ESP32를 Wi-Fi AP 로 동작시키고 네트워크 정보를 출력하는 함수
+# - 기본 IP 주소는 192.168.4.1
+def wifi_ap_mode():
+
+    # AP 인터페이스 생성
+    ap = network.WLAN(network.AP_IF)
+
+    # AP 활성화
+    ap.active(True)
+    time.sleep(1)
+
+    # Wi-Fi 이름 설정
+    ap.config(essid=ap_ssid)
+
+    # 네트워크 정보 출력
+    print("========== Wi-Fi AP Info ==========")
+    print("SSID       :", ap.config("essid"))
+    print("IP Address :", ap.ifconfig()[0])
+    print("Subnet     :", ap.ifconfig()[1])
+    print("Gateway    :", ap.ifconfig()[2])
+    print("DNS Server :", ap.ifconfig()[3])
+    print("===================================")
+
+# ==========================================
+# 3. 프로그램 실행
+# ==========================================
+
+wifi_ap_mode()
+</code></pre>
+  <div class="grid">
+    <article class="card"><h3>AP 모드 활용 사례</h3><ul class="small muted">
+      <li>ESP32 드론을 스마트폰으로 무선 제어</li>
+      <li>스마트폰과 ESP32 간 데이터 통신</li>
+      <li>ESP32 웹 서버를 이용한 원격 제어</li>
+      <li>IoT 기기의 초기 네트워크 설정</li>
+      <li>센서 데이터 및 장치 상태 모니터링</li>
+    </ul></article>
+    <article class="card"><h3>주의사항</h3><ul class="small muted">
+      <li>AP 모드만으로는 기본적으로 인터넷 사용이 불가합니다.</li>
+      <li>비밀번호를 설정하지 않으면 공개(Open) Wi-Fi로 생성됩니다.</li>
+      <li>AP에 연결된 기기끼리는 로컬 네트워크 통신이 가능합니다.</li>
+    </ul></article>
+  </div>
+</section>
+
+<section id="webserver">
+  <div class="kicker">06 · 8-5.wifi AP 서버.py</div><h2 class="section-title">AP + socket 기반 HTTP 웹 서버</h2>
+  <p class="desc">AP 모드로 Wi-Fi를 만든 뒤 <code>socket</code> 모듈로 TCP 서버를 열면, 브라우저가 ESP32의 IP(<code>192.168.4.1</code>)로 접속했을 때 HTML 페이지를 응답으로 보낼 수 있습니다.</p>
+  <div class="flow">
+    <div class="node"><div class="emoji">🌐</div><b>브라우저</b><small class="muted">http://192.168.4.1 요청</small></div><div class="arrow">➜</div>
+    <div class="node"><div class="emoji">🔌</div><b>server.accept()</b><small class="muted">연결 수락 · recv()로 요청 읽기</small></div><div class="arrow">➜</div>
+    <div class="node"><div class="emoji">📄</div><b>HTML 응답 후 종료</b><small class="muted">client.send() → client.close()</small></div>
+  </div>
+  <table><thead><tr><th>함수</th><th>역할</th></tr></thead><tbody>
+    <tr><td><code>socket.socket(AF_INET, SOCK_STREAM)</code></td><td>IPv4 TCP 소켓 생성</td></tr>
+    <tr><td><code>setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)</code></td><td>재실행 시 "주소가 이미 사용 중" 오류 방지</td></tr>
+    <tr><td><code>server.bind(("0.0.0.0", 80))</code></td><td>모든 접속 허용 + HTTP 기본 포트 80번에 연결</td></tr>
+    <tr><td><code>server.listen(5)</code></td><td>최대 5개까지 대기열에 접속 요청 보관</td></tr>
+    <tr><td><code>server.accept()</code></td><td>접속이 올 때까지 대기하다가 연결 수락(블로킹)</td></tr>
+    <tr><td><code>client.recv(1024)</code></td><td>브라우저가 보낸 HTTP 요청을 최대 1024바이트 수신</td></tr>
+    <tr><td><code>client.send(...)</code> / <code>close()</code></td><td>응답 전송 후 연결 종료(HTTP는 요청마다 연결을 새로 맺음)</td></tr>
+  </tbody></table>
+  <div class="codehead"><b>8-5.wifi AP 서버.py</b><button class="copy" onclick="copyCode('code-8-5')">코드 복사</button></div>
+  <pre><code id="code-8-5">
+"""
+==================================================
+ESP32 MicroPython - Wi-Fi AP + HTTP Web Server
+==================================================
+
+[프로그램 설명]
+- ESP32를 Wi-Fi AP(Access Point) 모드로 설정
+- ESP32가 직접 Wi-Fi 네트워크 생성
+- 스마트폰이나 PC에서 ESP32 Wi-Fi에 접속
+- Socket을 이용하여 HTTP 웹 서버 실행
+- 브라우저에서 ESP32의 IP 주소로 웹 페이지 접속
+
+[접속 정보]
+- SSID : ALOHA-WiFi
+- IP   : 192.168.4.1
+- PORT : 80
+- URL  : http://192.168.4.1
+
+[주요 활용]
+- ESP32 드론 스마트폰 제어
+- IoT 장치 웹 제어
+- 센서 데이터 모니터링
+==================================================
+"""
+
+import network
+import socket
+import time
+
+# ==========================================
+# 1. Wi-Fi AP 설정
+# ==========================================
+
+# ESP32가 만들 Wi-Fi 이름 (스마트폰 Wi-Fi 목록에 표시됨)
+ap_ssid = "ALOHA-WiFi"
+
+# ESP32를 Wi-Fi AP 로 동작시키는 함수
+# - 설정이 끝난 AP 객체를 반환
+def wifi_ap_mode():
+
+    # AP 인터페이스 생성
+    ap = network.WLAN(network.AP_IF)
+
+    # AP 활성화
+    ap.active(True)
+    time.sleep(1)
+
+    # Wi-Fi 이름 설정
+    ap.config(essid=ap_ssid)
+
+    # 네트워크 정보 출력
+    print("========== Wi-Fi AP Info ==========")
+    print("SSID       :", ap.config("essid"))
+    print("IP Address :", ap.ifconfig()[0])
+    print("===================================")
+
+    return ap
+
+
+# ==========================================
+# 2. HTML 웹 페이지
+# ==========================================
+
+# 브라우저에 보여 줄 웹 페이지 (HTML + CSS)
+# - 파이썬 문자열(여러 줄)로 저장해 두었다가 접속 시 그대로 전송
+html = """&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;ESP32 Web Server&lt;/title&gt;
+
+    &lt;style&gt;
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2563eb;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+    &lt;div class="container"&gt;
+        &lt;h1&gt;ESP32 Web Server&lt;/h1&gt;
+        &lt;p&gt;MicroPython HTTP Server&lt;/p&gt;
+
+        &lt;h2&gt;Wi-Fi Connected!&lt;/h2&gt;
+
+        &lt;p&gt;ESP32 IP: 192.168.4.1&lt;/p&gt;
+
+        &lt;button onclick="alert('ESP32 Web Server!')"&gt;
+            TEST BUTTON
+        &lt;/button&gt;
+    &lt;/div&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"""
+
+
+# ==========================================
+# 3. HTTP 웹 서버 실행
+# ==========================================
+
+# HTTP 웹 서버를 실행하는 함수
+# - 브라우저가 접속하면 위의 HTML 페이지를 응답으로 보내고 연결을 종료
+# - 무한 반복하므로 한 번 실행하면 계속 접속을 기다림
+def web_server():
+
+    # 소켓 생성 (AF_INET: IPv4, SOCK_STREAM: TCP)
+    server = socket.socket(
+        socket.AF_INET,
+        socket.SOCK_STREAM
+    )
+
+    # 포트 재사용 설정 (재실행 시 "주소가 이미 사용 중" 오류 방지)
+    server.setsockopt(
+        socket.SOL_SOCKET,
+        socket.SO_REUSEADDR,
+        1
+    )
+
+    # IP와 포트 바인딩 (0.0.0.0 : 모든 접속 허용, 80 : HTTP 기본 포트)
+    server.bind(("0.0.0.0", 80))
+
+    # 클라이언트 연결 대기 (최대 5개까지 대기열에 보관)
+    server.listen(5)
+
+    print("========== Web Server ==========")
+    print("Server URL: http://192.168.4.1")
+    print("Waiting for connection...")
+    print("================================")
+
+    while True:
+
+        # 클라이언트 연결 수락 (접속이 올 때까지 여기서 대기)
+        client, address = server.accept()
+
+        print("Client Connected:", address)
+
+        try:
+
+            # HTTP 요청 수신 (브라우저가 보낸 요청 내용, 최대 1024바이트)
+            request = client.recv(1024)
+
+            print("HTTP Request:")
+            print(request.decode())
+
+            # HTTP 응답 헤더 (200 OK, 내용은 HTML, 응답 후 연결 종료)
+            response = (
+                "HTTP/1.1 200 OK\r\n"
+                "Content-Type: text/html; charset=utf-8\r\n"
+                "Connection: close\r\n"
+                "\r\n"
+            )
+
+            # 응답 헤더와 HTML 페이지를 차례로 전송
+            client.send(response.encode())
+            client.send(html.encode())
+
+        except Exception as e:
+            print("Error:", e)
+
+        finally:
+
+            # 오류가 나더라도 클라이언트 연결은 반드시 종료
+            client.close()
+
+
+# ==========================================
+# 4. 프로그램 실행
+# ==========================================
+
+# AP 모드로 Wi-Fi 를 만든 뒤 웹 서버 시작
+ap = wifi_ap_mode()
+
+web_server()
+
+</code></pre>
+  <div class="callout"><b>HTTP의 특징:</b> 브라우저 하나가 페이지를 한 번 요청할 때마다 연결 → 응답 → 종료가 반복됩니다("요청-응답" 후 연결을 끊는 짧은 통신). 그래서 서버와 브라우저가 계속 실시간으로 데이터를 주고받으려면(채팅처럼) HTTP만으로는 부족하고, 다음 섹션의 WebSocket이 필요합니다.</div>
+</section>
+
+<section id="chat">
+  <div class="kicker">07 · 8-6.wifi AP 채팅.py</div><h2 class="section-title">AP + WebSocket 실시간 채팅 서버</h2>
+  <p class="desc">WebSocket은 브라우저가 한 번 "업그레이드" 요청을 보내면 그 뒤로는 연결을 끊지 않고 서버와 브라우저가 서로 언제든 메시지를 주고받을 수 있는 통신입니다. 이 예제는 여러 명이 동시에 접속하는 실시간 채팅 서버를 <code>select.poll()</code>로 구현합니다.</p>
+  <div class="grid">
+    <article class="card"><h3>HTTP → WebSocket 핸드셰이크</h3><ol class="small muted">
+      <li>브라우저가 <code>Upgrade: websocket</code> 헤더가 담긴 HTTP 요청을 보냅니다.</li>
+      <li>요청 헤더의 <code>Sec-WebSocket-Key</code> 값에 고정 문자열(<code>258EAFA5-E914-47DA-95CA-C5AB0DC85B11</code>)을 이어 붙입니다.</li>
+      <li>이 문자열을 SHA-1 해시한 뒤 Base64로 인코딩해 <code>Sec-WebSocket-Accept</code> 값을 만듭니다.</li>
+      <li>서버가 <code>101 Switching Protocols</code> 응답을 보내면 이후부터는 WebSocket 프레임으로 통신합니다.</li>
+    </ol></article>
+    <article class="card"><h3>select.poll()을 쓰는 이유</h3><p class="small muted">서버 소켓 1개와 접속자 소켓 여러 개를 동시에 감시해야 합니다. <code>poller.poll(100)</code>은 0.1초 동안 이벤트(새 접속, 데이터 수신, 연결 끊김)가 발생한 소켓 목록을 한 번에 돌려줘서, 하나의 while 루프로 여러 사용자를 동시에 처리할 수 있습니다.</p></article>
+  </div>
+  <h3>WebSocket 프레임 구조</h3>
+  <table><thead><tr><th>opcode</th><th>의미</th><th>이 코드에서의 처리</th></tr></thead><tbody>
+    <tr><td><code>0x1</code> (1)</td><td>텍스트 프레임</td><td>JSON으로 해석해 <code>handle_message()</code>에서 처리</td></tr>
+    <tr><td><code>0x8</code> (8)</td><td>연결 종료</td><td><code>remove_client()</code> 호출</td></tr>
+    <tr><td><code>0x9</code> (9)</td><td>Ping</td><td>Pong(<code>0x8A</code>) 프레임으로 응답</td></tr>
+  </tbody></table>
+  <div class="callout"><b>마스킹 규칙:</b> 브라우저(클라이언트) → 서버로 가는 프레임은 보안상 반드시 4바이트 마스크 키로 XOR 마스킹되어 있어야 하고, 서버 → 클라이언트로 가는 프레임은 마스킹하지 않습니다. <code>websocket_parse()</code>는 수신 프레임의 마스크를 풀고, <code>websocket_send()</code>는 마스킹 없이 그대로 보냅니다.</div>
+  <div class="codehead"><b>8-6.wifi AP 채팅.py</b><button class="copy" onclick="copyCode('code-8-6')">코드 복사</button></div>
+  <pre><code id="code-8-6">
+"""
+========================================================
+ESP32 MicroPython - Wi-Fi AP + WebSocket Chat Server
+========================================================
+
+[프로그램 설명]
+- ESP32를 Wi-Fi AP(Access Point) 모드로 설정
+- ESP32가 직접 Wi-Fi 네트워크 생성
+- 스마트폰과 PC에서 ESP32에 접속
+- WebSocket을 이용한 실시간 양방향 채팅
+- 여러 사용자가 동시에 접속하여 채팅 가능
+
+[접속 정보]
+- SSID : ALOHA-WiFi
+- IP   : 192.168.4.1
+- PORT : 80
+- URL  : http://192.168.4.1
+
+[주요 기능]
+1. 닉네임 설정
+2. 실시간 메시지 전송
+3. 전체 사용자 메시지 공유
+4. 사용자 입장 및 퇴장 알림
+5. 다중 클라이언트 접속
+6. 접속자 수 표시
+7. OLED 화면에 채팅 메시지 출력 (최근 6줄)
+
+[개념 설명]
+- AP(Access Point) 모드 : ESP32가 직접 Wi-Fi 를 만들어 스마트폰이 접속
+- HTTP      : 브라우저가 웹 페이지를 요청하고 받는 통신 (요청 → 응답 후 종료)
+- WebSocket : 한 번 연결해 두면 서버와 브라우저가 서로 언제든 메시지를
+              주고받을 수 있는 실시간 양방향 통신
+              (처음 HTTP 로 접속한 뒤 "Upgrade" 요청으로 WebSocket 으로 전환)
+- poll      : 여러 소켓(서버, 접속자들)의 이벤트를 한 번에 감시하는 기능
+              → 한 개의 프로그램으로 여러 명의 접속자를 동시에 처리
+- 브로드캐스트 : 받은 메시지를 접속 중인 모든 사용자에게 전달하는 것
+
+[통신 구조]
+- Wi-Fi : AP Mode
+- Server : TCP Socket
+- Protocol : HTTP + WebSocket
+- Frontend : HTML + CSS + JavaScript
+
+[OLED 연동]
+- OLED(SSD1306, 128x64)에 채팅 내용을 한 줄에 16글자씩, 최근 6줄 표시
+- 첫 줄에는 현재 접속자 수, 입장/퇴장은 "+이름", "-이름" 으로 표시
+- OLED 기본 폰트는 영어/숫자만 지원하므로 한글은 "?" 로 표시됨
+  (한글 전체 내용은 스마트폰 채팅 화면과 콘솔에서 확인)
+- OLED 가 연결되어 있지 않아도 채팅 서버는 정상 동작
+- OLED SDA : GPIO 43 / OLED SCL : GPIO 44
+- 필요한 파일 : ssd1306.py (ESP32 에 업로드되어 있어야 함)
+
+[메시지 형식 및 확인 방법]
+- 전송 JSON : {"type": "message", "text": "내용"}
+- 기존 예제의 "message" 필드도 수신 가능
+- 수신 JSON : {"type": "message", "name": "닉네임", "text": "내용"}
+- 일부 MicroPython 소켓은 해시 불가능하므로 접속자 딕셔너리는 id(socket)을 키로 사용
+- 수정한 파일을 ESP32에 업로드하고 다시 실행한 뒤 웹 페이지 새로고침
+- 두 브라우저에서 접속하여 발신자와 상대방 모두 메시지가 표시되는지 확인
+- 연결/전송 오류는 채팅 화면, 상세 통신 로그는 브라우저 콘솔에서 확인
+========================================================
+"""
+
+import network                      # Wi-Fi(AP) 설정
+import socket                       # TCP 소켓 통신
+import select                       # 여러 소켓 이벤트 감시(poll)
+import time                         # 지연(sleep) 기능
+import ujson                        # JSON 변환 (메시지 형식)
+import ubinascii                    # Base64 변환 (WebSocket 인증)
+import errno                        # 소켓 오류 코드
+from machine import Pin, SoftI2C        # OLED 연결용 핀 / 소프트웨어 I2C 통신
+import ssd1306                      # OLED(SSD1306) 드라이버
+
+try:
+    import uhashlib as hashlib
+except ImportError:
+    import hashlib
+
+
+# ======================================================
+# 1. Wi-Fi AP 설정
+# ======================================================
+
+# ESP32가 만들 Wi-Fi 이름 (스마트폰 Wi-Fi 목록에 표시됨)
+AP_SSID = "ALOHA-WiFi"
+
+# ESP32를 Wi-Fi AP 로 동작시키는 함수
+# - 설정이 끝난 AP 객체를 반환
+def wifi_ap_mode():
+
+    # AP 인터페이스 생성 및 활성화
+    ap = network.WLAN(network.AP_IF)
+
+    ap.active(True)
+    time.sleep(1)
+
+    # Wi-Fi 이름 설정
+    ap.config(essid=AP_SSID)
+
+    # 네트워크 정보 출력
+    print("========== Wi-Fi AP Info ==========")
+    print("SSID       :", ap.config("essid"))
+    print("IP Address :", ap.ifconfig()[0])
+    print("===================================")
+
+    return ap
+
+
+# ======================================================
+# 2. HTML 채팅 페이지
+# ======================================================
+
+# 스마트폰/PC 브라우저가 접속하면 ESP32가 보내주는 채팅 화면 (HTML + CSS + JavaScript)
+# - JavaScript 가 WebSocket(/ws)으로 ESP32 에 연결하여 메시지를 주고받음
+# - 접속하면 닉네임을 입력받고 "join" 메시지로 서버에 알림
+HTML = """&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+
+&lt;title&gt;ESP32 Chat Server&lt;/title&gt;
+
+&lt;style&gt;
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #eef2ff;
+    font-family: Arial, sans-serif;
+}
+
+.chat-container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px #0002;
+}
+
+.header {
+    background: #2563eb;
+    color: white;
+    padding: 20px;
+}
+
+.header h2 {
+    margin: 0 0 10px;
+}
+
+.status {
+    font-size: 13px;
+}
+
+.messages {
+    height: 400px;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+.message {
+    background: #eff6ff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    word-break: break-word;
+}
+
+.system {
+    color: #64748b;
+    text-align: center;
+    font-size: 12px;
+    margin: 12px 0;
+}
+
+.name {
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 5px;
+}
+
+.input-area {
+    display: flex;
+    padding: 12px;
+    gap: 8px;
+    border-top: 1px solid #ddd;
+}
+
+input {
+    min-width: 0;
+    flex: 1;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;div class="chat-container"&gt;
+
+    &lt;div class="header"&gt;
+        &lt;h2&gt;ESP32 실시간 채팅&lt;/h2&gt;
+        &lt;div class="status" id="status"&gt;
+            서버 연결 중...
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class="messages" id="messages"&gt;&lt;/div&gt;
+
+    &lt;div class="input-area"&gt;
+
+        &lt;input
+            type="text"
+            id="message"
+            placeholder="메시지를 입력하세요"
+        &gt;
+
+        &lt;button onclick="sendMessage()"&gt;
+            전송
+        &lt;/button&gt;
+
+    &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("message");
+const statusText = document.getElementById("status");
+
+// 접속하면 닉네임을 입력받음 (입력하지 않으면 "익명")
+let nickname = prompt("닉네임을 입력하세요") || "익명";
+
+// ESP32 의 WebSocket 주소(/ws)로 연결
+const ws = new WebSocket(
+    "ws://" + location.host + "/ws"
+);
+
+// 시스템 안내 문구(입장, 퇴장, 오류 등)를 채팅 화면에 추가
+function addSystemMessage(text) {
+    const div = document.createElement("div");
+    div.className = "system";
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+// 서버 연결
+ws.onopen = function() {
+
+    console.log("WebSocket 연결 성공");
+    statusText.textContent = "서버 연결 완료";
+
+    ws.send(JSON.stringify({
+        type: "join",
+        name: nickname
+    }));
+
+};
+
+// 서버 메시지 수신
+ws.onmessage = function(event) {
+
+    console.log("서버에서 받은 메시지:", event.data);
+
+    let data;
+    try {
+        data = JSON.parse(event.data);
+    } catch (error) {
+        console.error("메시지 해석 오류:", error);
+        addSystemMessage("서버 메시지를 해석하지 못했습니다.");
+        return;
+    }
+
+    if (!data || (data.type !== "system" &amp;&amp; data.type !== "message")) {
+        console.error("잘못된 서버 메시지:", data);
+        addSystemMessage("잘못된 서버 메시지를 받았습니다.");
+        return;
+    }
+
+    const div = document.createElement("div");
+
+    if (data.type === "system") {
+
+        div.className = "system";
+        div.textContent = data.text;
+
+    } else {
+
+        div.className = "message";
+
+        const name = document.createElement("div");
+        name.className = "name";
+        name.textContent = data.name;
+
+        const text = document.createElement("div");
+        text.textContent = data.text;
+
+        div.appendChild(name);
+        div.appendChild(text);
+
+    }
+
+    messages.appendChild(div);
+
+    messages.scrollTop = messages.scrollHeight;
+
+};
+
+// 서버 연결 종료
+ws.onclose = function(event) {
+
+    console.log("WebSocket 연결 종료:", event.code, event.reason);
+    statusText.textContent = "서버 연결 끊김";
+
+};
+
+ws.onerror = function(error) {
+    console.error("WebSocket 오류:", error);
+    statusText.textContent = "서버 연결 오류";
+    addSystemMessage("서버 연결에 오류가 발생했습니다. Wi-Fi 연결을 확인하세요.");
+};
+
+// 메시지 전송
+function sendMessage() {
+
+    const text = input.value.trim();
+
+    if (!text) {
+        return;
+    }
+
+    if (ws.readyState !== WebSocket.OPEN) {
+        addSystemMessage("서버에 연결되지 않았습니다. 연결 상태를 확인하세요.");
+        return;
+    }
+
+    try {
+        ws.send(JSON.stringify({
+            type: "message",
+            name: nickname,
+            text: text
+        }));
+    } catch (error) {
+        console.error("메시지 전송 오류:", error);
+        addSystemMessage("메시지를 전송하지 못했습니다.");
+        return;
+    }
+
+    console.log("메시지 전송:", text);
+
+    input.value = "";
+    input.focus();
+
+}
+
+// Enter 키 전송
+input.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+
+});
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"""
+
+
+# ======================================================
+# 3. OLED 채팅 화면
+# ======================================================
+
+# OLED 크기 : 128 x 64 픽셀, 기본 폰트는 한 글자가 8 x 8 픽셀
+OLED_WIDTH = 128
+OLED_HEIGHT = 64
+
+# 한 줄에 표시할 수 있는 글자 수 (128 / 8 = 16)
+OLED_COLS = 16
+
+# 채팅 내용을 표시할 줄 수 (첫 줄은 제목, 나머지 6줄이 채팅 영역)
+OLED_LINES = 6
+
+# OLED 객체 (연결되지 않았거나 초기화에 실패하면 None 으로 유지)
+oled = None
+
+# OLED 에 표시할 채팅 줄 목록 (가장 최근 6줄만 보관)
+chat_lines = []
+
+
+# OLED 를 초기화하는 함수
+# - OLED 가 없어도 채팅 서버가 동작하도록 오류를 처리함
+def oled_init():
+
+    global oled
+
+    try:
+
+        i2c = SoftI2C(sda=Pin(43), scl=Pin(44))
+
+        oled = ssd1306.SSD1306_I2C(
+            OLED_WIDTH,
+            OLED_HEIGHT,
+            i2c
+        )
+
+        oled.fill(0)
+        oled.text("ALOHA CHAT", 0, 0)
+        oled.show()
+
+    except Exception as e:
+
+        oled = None
+
+        print("OLED Not Found:", e)
+
+
+# OLED 기본 폰트가 지원하지 않는 글자(한글 등)를 "?" 로 바꾸는 함수
+# - 영어, 숫자, 기호(ASCII 32 ~ 126)만 그대로 표시
+def oled_clean(text):
+
+    return "".join(
+        ch if 32 &lt;= ord(ch) &lt; 127 else "?"
+        for ch in text
+    )
+
+
+# OLED 화면 전체를 다시 그리는 함수
+# - 첫 줄 : 제목과 접속자 수
+# - 구분선 아래 : 최근 채팅 줄
+def oled_draw():
+
+    if oled is None:
+        return
+
+    try:
+
+        oled.fill(0)
+
+        oled.text(
+            "CHAT USERS:{}".format(len(clients)),
+            0,
+            0
+        )
+
+        oled.hline(0, 10, OLED_WIDTH, 1)
+
+        for i, line in enumerate(chat_lines):
+            oled.text(line, 0, 13 + i * 8)
+
+        oled.show()
+
+    except Exception as e:
+
+        # OLED 오류가 채팅 서버 동작에 영향을 주지 않도록 출력만 함
+        print("OLED Error:", e)
+
+
+# OLED 채팅 영역에 한 줄(또는 긴 문장)을 추가하고 화면을 갱신하는 함수
+# - 16글자를 넘으면 여러 줄로 나눔 (이어지는 줄은 앞에 공백 1칸)
+# - 6줄을 넘으면 가장 오래된 줄부터 밀려남(스크롤)
+def oled_add_line(text):
+
+    global chat_lines
+
+    text = oled_clean(text)
+
+    while len(text) &gt; OLED_COLS:
+
+        chat_lines.append(text[:OLED_COLS])
+
+        text = " " + text[OLED_COLS:]
+
+    chat_lines.append(text)
+
+    # 최근 6줄만 남김
+    chat_lines = chat_lines[-OLED_LINES:]
+
+    oled_draw()
+
+
+# ======================================================
+# 4. WebSocket 프레임 생성
+# ======================================================
+
+# 문자열 메시지를 WebSocket 프레임으로 만들어 한 명의 클라이언트에게 전송하는 함수
+# - 프레임 구조 : [0x81(텍스트 프레임)] [길이] [내용]
+def websocket_send(client, message):
+
+    payload = message.encode("utf-8")
+    length = len(payload)
+
+    # 서버에서 클라이언트로 보내는 프레임은 마스킹하지 않음
+    if length &lt; 126:
+
+        header = bytes([0x81, length])
+
+    elif length &lt; 65536:
+
+        header = bytes([
+            0x81,
+            126,
+            (length &gt;&gt; 8) &amp; 255,
+            length &amp; 255
+        ])
+
+    else:
+        raise ValueError("Message too long")
+
+    # Non-blocking 소켓에서 안전하게 전송 시도
+    client.setblocking(True)
+    client.settimeout(1)
+
+    try:
+        client.sendall(header + payload)
+    finally:
+        client.setblocking(False)
+
+
+# ======================================================
+# 5. WebSocket 프레임 분석
+# ======================================================
+
+# 수신한 바이트 데이터를 WebSocket 프레임 목록으로 해석하는 함수
+# - 반환값 : ([(opcode, payload), ...], 아직 완성되지 않은 나머지 데이터)
+# - opcode : 1(텍스트), 8(연결 종료), 9(Ping) 등 프레임 종류
+# - 브라우저가 보낸 데이터는 마스킹(XOR)되어 있으므로 mask 로 복원
+# - 데이터가 도중에 끊겨 도착해도 나머지를 보관했다가 다시 이어서 처리
+def websocket_parse(buffer):
+
+    frames = []
+    pos = 0
+
+    while len(buffer) - pos &gt;= 2:
+
+        b1 = buffer[pos]
+        b2 = buffer[pos + 1]
+
+        opcode = b1 &amp; 0x0F
+        masked = b2 &amp; 0x80
+
+        length = b2 &amp; 0x7F
+
+        header_length = 2
+
+        if length == 126:
+
+            if len(buffer) - pos &lt; 4:
+                break
+
+            length = (
+                (buffer[pos + 2] &lt;&lt; 8)
+                | buffer[pos + 3]
+            )
+
+            header_length = 4
+
+        elif length == 127:
+
+            if len(buffer) - pos &lt; 10:
+                break
+
+            length = 0
+
+            for i in range(8):
+                length = (
+                    (length &lt;&lt; 8)
+                    | buffer[pos + 2 + i]
+                )
+
+            header_length = 10
+
+        if not masked:
+            raise ValueError("Client frame must be masked")
+
+        if len(buffer) - pos &lt; header_length + 4 + length:
+            break
+
+        mask = buffer[
+            pos + header_length:
+            pos + header_length + 4
+        ]
+
+        start = pos + header_length + 4
+
+        payload = bytearray(
+            buffer[start:start + length]
+        )
+
+        for i in range(length):
+            payload[i] ^= mask[i % 4]
+
+        frames.append((opcode, bytes(payload)))
+
+        pos = start + length
+
+    return frames, buffer[pos:]
+
+
+# ======================================================
+# 6. 전체 사용자에게 메시지 전송
+# ======================================================
+
+# 접속 중인 사용자 목록 : {id(소켓): {"socket": 소켓, "name": 닉네임, "buffer": 수신 버퍼}}
+clients = {}
+
+
+# 모든 접속자에게 JSON 메시지를 전송(브로드캐스트)하는 함수
+# - 전송에 실패한 사용자는 접속 종료 처리
+def broadcast(data):
+
+    message = ujson.dumps(data)
+
+    for client_id in list(clients.keys()):
+
+        if client_id not in clients:
+            continue
+
+        client = clients[client_id]["socket"]
+
+        try:
+
+            websocket_send(client, message)
+
+        except OSError as e:
+
+            print("Send Error:", e)
+            remove_client(client)
+
+
+# ======================================================
+# 7. 사용자 연결 종료
+# ======================================================
+
+# 사용자를 목록에서 제거하고 소켓을 닫는 함수
+# - 퇴장 알림을 전체에게 보내고 OLED 에도 표시
+def remove_client(client):
+
+    client_id = id(client)
+
+    if client_id not in clients:
+        return
+
+    name = clients[client_id]["name"]
+
+    del clients[client_id]
+
+    try:
+        poller.unregister(client)
+    except (OSError, KeyError) as e:
+        print("Unregister Error:", e)
+
+    try:
+        client.close()
+    except OSError as e:
+        print("Close Error:", e)
+
+    print("Client Disconnected:", name)
+
+    broadcast({
+        "type": "system",
+        "text": name + "님이 퇴장했습니다."
+    })
+
+    # OLED 에 퇴장 표시 (-이름)
+    oled_add_line("-" + name)
+
+
+# ======================================================
+# 8. HTTP 및 WebSocket 연결 처리
+# ======================================================
+
+# 새로 접속한 클라이언트의 첫 요청을 처리하는 함수
+# - WebSocket 요청(Upgrade) : 인증 응답(101)을 보내고 채팅 사용자로 등록
+# - 일반 HTTP 요청 : 채팅 HTML 페이지를 보내고 연결 종료
+def handle_connection(client):
+
+    client.settimeout(2)
+
+    request = b""
+
+    # TCP 수신 단위와 HTTP 헤더/WebSocket 프레임 경계는 일치하지 않음
+    while b"\r\n\r\n" not in request:
+
+        chunk = client.recv(1024)
+
+        if not chunk:
+            print("Incomplete HTTP Request")
+            client.close()
+            return
+
+        request += chunk
+
+        if len(request) &gt; 8192:
+            raise ValueError("HTTP headers too large")
+
+    header_end = request.index(b"\r\n\r\n") + 4
+
+    # 요청 헤더 분석
+    header_text = request[:header_end].decode("utf-8")
+
+    first_line = header_text.split("\r\n")[0]
+
+    print("HTTP Request:", first_line)
+
+    headers = {}
+
+    for line in header_text.split("\r\n")[1:]:
+        if ":" in line:
+            name, value = line.split(":", 1)
+            headers[name.strip().lower()] = value.strip()
+
+    # HTTP 헤더 이름과 Upgrade 값은 대소문자를 구분하지 않음
+    if headers.get("upgrade", "").lower() == "websocket":
+
+        key = headers.get("sec-websocket-key")
+
+        if not key:
+            print("Missing Sec-WebSocket-Key")
+            client.close()
+            return
+
+        # WebSocket 인증 응답 생성
+        # - 브라우저가 보낸 키 + 고정 문자열을 SHA-1 해시 후 Base64 로 변환
+        magic = (
+            key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+        )
+
+        accept = ubinascii.b2a_base64(
+            hashlib.sha1(magic.encode()).digest()
+        ).strip().decode()
+
+        response = (
+            "HTTP/1.1 101 Switching Protocols\r\n"
+            "Upgrade: websocket\r\n"
+            "Connection: Upgrade\r\n"
+            "Sec-WebSocket-Accept: " + accept + "\r\n"
+            "\r\n"
+        )
+
+        client.sendall(response.encode())
+
+        # 이후에는 poll 로 감시하므로 non-blocking 으로 전환
+        client.setblocking(False)
+
+        # 사용자 등록 (닉네임은 "join" 메시지를 받으면 변경)
+        clients[id(client)] = {
+            "socket": client,
+            "name": "익명",
+            "buffer": b""
+        }
+
+        # 데이터 수신 / 연결 끊김 / 오류 이벤트를 감시 대상에 등록
+        poller.register(
+            client,
+            select.POLLIN | select.POLLHUP | select.POLLERR
+        )
+
+        print("WebSocket Connected!")
+
+        # HTTP 헤더 뒤에 함께 도착한 데이터가 있으면 바로 처리
+        handle_websocket_data(client, request[header_end:])
+
+        return
+
+    # 일반 HTTP 웹 페이지 요청
+    response = (
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/html; charset=utf-8\r\n"
+        "Content-Length: " + str(len(HTML.encode("utf-8"))) + "\r\n"
+        "Connection: close\r\n"
+        "\r\n"
+    )
+
+    client.sendall(
+        response.encode() + HTML.encode("utf-8")
+    )
+
+    client.close()
+
+
+# ======================================================
+# 9. WebSocket 메시지 처리
+# ======================================================
+
+# WebSocket 프레임 하나를 종류(opcode)에 따라 처리하는 함수
+# - 8 : 연결 종료 / 9 : Ping(Pong 으로 응답) / 1 : 텍스트(JSON 채팅 메시지)
+# - "join"    : 닉네임 등록, 입장 알림
+# - "message" : 채팅 메시지를 전체에게 전달하고 콘솔/OLED 에 표시
+def handle_message(client, opcode, payload):
+
+    # 연결 종료
+    if opcode == 8:
+
+        remove_client(client)
+        return
+
+    # Ping 요청에 Pong 응답
+    if opcode == 9:
+
+        try:
+            client.setblocking(True)
+            client.settimeout(1)
+            client.sendall(
+                bytes([0x8A, len(payload)]) + payload
+            )
+            client.setblocking(False)
+        except OSError as e:
+            print("Pong Error:", e)
+            remove_client(client)
+
+        return
+
+    # 텍스트 메시지
+    if opcode != 1:
+        return
+
+    data = ujson.loads(payload.decode("utf-8"))
+
+    if not isinstance(data, dict):
+        raise ValueError("Chat message must be a JSON object")
+
+    if data.get("type") == "join":
+
+        name = str(data.get("name", "익명"))[:20]
+
+        clients[id(client)]["name"] = name
+
+        print("Client Joined:", name)
+
+        broadcast({
+            "type": "system",
+            "text": name + "님이 입장했습니다."
+        })
+
+        # OLED 에 입장 표시 (+이름)
+        oled_add_line("+" + name)
+
+    elif data.get("type") == "message":
+
+        name = clients[id(client)]["name"]
+
+        text = data.get("text", data.get("message"))
+
+        if not isinstance(text, str):
+            raise ValueError("Chat message requires text or message")
+
+        text = text[:500]
+
+        if not text:
+            return
+
+        # 콘솔에 채팅 메시지 출력
+        print(name + ":", text)
+
+        broadcast({
+            "type": "message",
+            "name": name,
+            "text": text
+        })
+
+        # OLED 에 "닉네임: 내용" 형태로 출력
+        oled_add_line(name + ": " + text)
+
+
+# 클라이언트로부터 받은 데이터를 버퍼에 쌓고, 완성된 프레임을 처리하는 함수
+def handle_websocket_data(client, chunk):
+
+    client_id = id(client)
+
+    clients[client_id]["buffer"] += chunk
+
+    frames, remaining = websocket_parse(
+        clients[client_id]["buffer"]
+    )
+
+    clients[client_id]["buffer"] = remaining
+
+    for opcode, payload in frames:
+
+        if client_id not in clients:
+            break
+
+        handle_message(client, opcode, payload)
+
+
+# ======================================================
+# 10. 채팅 서버 실행
+# ======================================================
+
+# 여러 소켓의 이벤트를 감시하는 poll 객체
+poller = select.poll()
+
+
+# 채팅 서버를 실행하는 함수 (무한 반복)
+# - 서버 소켓에 새 접속이 오면 handle_connection() 으로 처리
+# - 접속자 소켓에 데이터가 오면 읽어서 handle_websocket_data() 로 처리
+# - 연결 끊김/오류가 발생하면 해당 사용자를 제거
+def chat_server():
+
+    server = socket.socket(
+        socket.AF_INET,
+        socket.SOCK_STREAM
+    )
+
+    server.setsockopt(
+        socket.SOL_SOCKET,
+        socket.SO_REUSEADDR,
+        1
+    )
+
+    server.bind(("0.0.0.0", 80))
+
+    server.listen(5)
+
+    # 접속이 없어도 멈추지 않도록 non-blocking 설정
+    server.setblocking(False)
+
+    # 서버 소켓의 새 접속 이벤트 감시 등록
+    poller.register(
+        server,
+        select.POLLIN
+    )
+
+    print("\n========== Chat Server ==========")
+    print("URL     : http://192.168.4.1")
+    print("PORT    : 80")
+    print("STATUS  : Running")
+    print("=================================")
+
+    while True:
+
+        # 0.1초 동안 이벤트 대기 (발생한 이벤트 목록을 반환)
+        events = poller.poll(100)
+
+        for sock, event in events:
+
+            # 새로운 클라이언트 접속
+            if sock is server:
+
+                client = None
+
+                try:
+
+                    client, address = server.accept()
+
+                    print("New Connection:", address)
+
+                    handle_connection(client)
+
+                except Exception as e:
+
+                    print("Connection Error:", e)
+
+                    if client is not None:
+                        if id(client) in clients:
+                            remove_client(client)
+                        else:
+                            try:
+                                client.close()
+                            except OSError as close_error:
+                                print("Close Error:", close_error)
+
+                continue
+
+            # 기존 클라이언트 통신
+            if event &amp; (select.POLLHUP | select.POLLERR):
+
+                remove_client(sock)
+                continue
+
+            if event &amp; select.POLLIN:
+
+                if id(sock) not in clients:
+                    continue
+
+                try:
+
+                    chunk = sock.recv(1024)
+
+                    if not chunk:
+
+                        remove_client(sock)
+                        continue
+
+                    handle_websocket_data(sock, chunk)
+
+                except OSError as e:
+                    # Non-blocking 소켓의 EAGAIN만 다음 이벤트에서 재시도
+                    if e.args and e.args[0] == errno.EAGAIN:
+                        continue
+
+                    print("Receive Error:", e)
+                    remove_client(sock)
+
+                except Exception as e:
+
+                    print("Message Error:", e)
+                    remove_client(sock)
+
+
+# ======================================================
+# 11. 프로그램 시작
+# ======================================================
+
+# OLED 초기화
+oled_init()
+
+# Wi-Fi AP 시작
+ap = wifi_ap_mode()
+
+# 접속 정보를 OLED 에 먼저 표시
+oled_add_line("SSID:" + AP_SSID)
+oled_add_line("IP:" + ap.ifconfig()[0])
+
+# 채팅 서버 시작
+chat_server()
+
+</code></pre>
+  <div class="grid">
+    <article class="card"><h3>메시지 형식(JSON)</h3><ul class="small muted">
+      <li><code>{"type":"join","name":"닉네임"}</code> : 입장 알림</li>
+      <li><code>{"type":"message","name":"닉네임","text":"내용"}</code> : 채팅 메시지</li>
+      <li><code>{"type":"system","text":"..."}</code> : 서버가 보내는 입장/퇴장 안내</li>
+    </ul></article>
+    <article class="card"><h3>OLED 연동(선택)</h3><p class="small muted">SSD1306 OLED(SDA: GPIO43, SCL: GPIO44)가 연결되어 있으면 최근 채팅 6줄을 화면에 표시합니다. 기본 폰트가 한글을 지원하지 않아 한글은 "?"로 표시되며, 전체 내용은 스마트폰 화면과 콘솔에서 확인합니다. OLED가 없어도 채팅 서버 자체는 정상 동작합니다.</p></article>
+  </div>
+</section>
+
+<section id="summary">
+  <div class="kicker">08 · CODE SUMMARY</div><h2 class="section-title">예제 6개 한눈에 보기</h2>
+  <table><thead><tr><th>파일</th><th>모드</th><th>핵심 기능</th><th>사용 모듈</th></tr></thead><tbody>
+    <tr><td><code>8-1.wifi 통신.py</code></td><td>STA</td><td>주변 Wi-Fi 공유기 검색(scan)</td><td>network</td></tr>
+    <tr><td><code>8-2.wifi 통신.py</code></td><td>STA</td><td>공유기 접속 + DHCP 자동 IP</td><td>network, time</td></tr>
+    <tr><td><code>8-3.wifi 통신.py</code></td><td>STA</td><td>고정 IP로 공유기 접속</td><td>network, time</td></tr>
+    <tr><td><code>8-4.wifi AP모드.py</code></td><td>AP</td><td>ESP32 자체 Wi-Fi(ALOHA-Wifi) 생성</td><td>network, time</td></tr>
+    <tr><td><code>8-5.wifi AP 서버.py</code></td><td>AP</td><td>HTTP 웹 서버로 HTML 페이지 응답</td><td>network, socket, time</td></tr>
+    <tr><td><code>8-6.wifi AP 채팅.py</code></td><td>AP</td><td>WebSocket 실시간 다중 채팅 + OLED</td><td>network, socket, select, ujson, ubinascii, hashlib, ssd1306</td></tr>
+  </tbody></table>
+  <div class="callout"><b>학습 순서 추천:</b> 8-1(검색) → 8-2(접속) → 8-3(고정 IP) 순서로 STA 모드를 먼저 익히고, 8-4(AP 생성) → 8-5(웹서버) → 8-6(채팅)으로 AP 모드와 소켓 통신의 난이도를 단계적으로 올려가며 실습하는 것을 권장합니다.</div>
+</section>
+
+<section id="safety">
+  <div class="kicker">09 · SAFETY & DEBUGGING</div><h2 class="section-title">자주 겪는 문제와 점검 포인트</h2>
+  <div class="grid">
+    <article class="card"><h3>① 공유기 접속이 안 될 때</h3><p class="small muted"><code>ssid</code>, <code>password</code>의 대소문자·공백을 다시 확인하고, 5GHz 전용 공유기라면 ESP32가 2.4GHz만 지원하는지 확인합니다.</p></article>
+    <article class="card"><h3>② "주소가 이미 사용 중" 오류</h3><p class="small muted">이전 실행에서 소켓이 완전히 닫히지 않았을 수 있습니다. <code>setsockopt(SO_REUSEADDR, 1)</code> 설정과 보드 재부팅으로 해결합니다.</p></article>
+    <article class="card"><h3>③ AP가 스마트폰 목록에 안 보일 때</h3><p class="small muted"><code>ap.active(True)</code> 이후 <code>time.sleep(1)</code>로 초기화 시간을 충분히 주었는지, SSID 설정이 <code>active(True)</code> 다음에 호출되었는지 확인합니다.</p></article>
+    <article class="card"><h3>④ WebSocket 연결이 끊길 때</h3><p class="small muted"><code>Sec-WebSocket-Key</code> 해시 계산이 정확한지, 핸드셰이크 응답의 줄바꿈(<code>\r\n</code>)이 올바른지 확인합니다. 마스킹되지 않은 클라이언트 프레임은 규격 위반으로 처리됩니다.</p></article>
+    <article class="card"><h3>⑤ 여러 명이 접속하면 느려질 때</h3><p class="small muted"><code>poller.poll(100)</code>의 대기 시간과 <code>recv()</code> 버퍼 크기(1024바이트)를 조정해 보고, 콜백 안에서 무거운 연산(OLED 그리기 등)을 최소화합니다.</p></article>
+    <article class="card"><h3>⑥ IP 주소 충돌</h3><p class="small muted">고정 IP를 쓸 때는 같은 네트워크 안의 다른 장치와 IP가 겹치지 않는지 공유기 관리 화면에서 확인합니다.</p></article>
+  </div>
+  <h3>실습 체크리스트</h3>
+  <div class="card full">
+    <label><input type="checkbox"> STA 모드로 <code>scan()</code> 결과에서 원하는 공유기 SSID가 보이는가?</label><br>
+    <label><input type="checkbox"> STA 접속 후 <code>ifconfig()</code>로 올바른 IP를 받았는가?</label><br>
+    <label><input type="checkbox"> AP 모드 실행 후 스마트폰 Wi-Fi 목록에 <code>ALOHA-Wifi</code>가 보이는가?</label><br>
+    <label><input type="checkbox"> 브라우저에서 <code>http://192.168.4.1</code> 접속 시 HTML 페이지가 뜨는가?</label><br>
+    <label><input type="checkbox"> 두 개 이상의 브라우저로 접속해 채팅 메시지가 서로에게 보이는가?</label><br>
+    <label><input type="checkbox"> 접속을 끊었을 때 콘솔에 퇴장 로그가 정상적으로 찍히는가?</label>
+  </div>
+  <details><summary>DHCP와 고정 IP 중 무엇을 써야 하나요?</summary><p>일반적인 실습이나 매번 접속해도 상관없는 장치는 DHCP(8-2)로 충분합니다. 항상 같은 주소로 접속해야 하는 서버·고정 장치라면 고정 IP(8-3)를 사용합니다.</p></details>
+  <details><summary>AP 모드에서 인터넷을 쓰려면 어떻게 하나요?</summary><p>이 예제들의 AP 모드는 로컬 네트워크 통신만 지원합니다. 인터넷 공유(NAT)까지 구현하려면 별도의 라우팅 설정이 추가로 필요하며, 기본 예제 범위를 벗어납니다.</p></details>
+  <details><summary>HTTP 서버와 WebSocket 서버를 동시에 켤 수 있나요?</summary><p>8-6 예제처럼 같은 포트(80)에서 첫 요청이 일반 HTTP인지 <code>Upgrade: websocket</code> 요청인지를 헤더로 구분해 분기 처리하면 하나의 서버로 두 가지를 모두 처리할 수 있습니다.</p></details>
+</section>
+</main>
+<footer class="footer wrap">ALOHA CLASS · ESP32 MicroPython · Wi-Fi(STA/AP) · HTTP · WebSocket<br>교육용 코드 설명 노트입니다. 실제 공유기 정보(SSID/비밀번호)는 실습 환경에 맞게 바꿔 사용하세요.</footer>
+<script>
+const $=s=>document.querySelector(s);
+function copyCode(id){
+  const text=document.getElementById(id).innerText;
+  navigator.clipboard?.writeText(text).then(()=>alert("코드가 복사되었습니다.")).catch(()=>alert("복사 권한이 없습니다. 코드를 직접 선택해 복사해 주세요."));
+}
+if(window.gsap){gsap.from(".hero h1",{y:25,opacity:0,duration:.8,ease:"power3.out"});gsap.from(".hero .lead",{y:15,opacity:0,delay:.2,duration:.7});}
+</script>
+</body>
+</html>
