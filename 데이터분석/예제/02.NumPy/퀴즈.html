@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02. NumPy — 퀴즈</title>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --good: #3fb950;
+    --bad: #f85149;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{ max-width: 760px; margin: 0 auto; padding: 48px 24px 96px; }
+  header{ border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 32px; }
+  header .eyebrow{ color: var(--accent); font-size: 13px; letter-spacing:.08em; text-transform: uppercase; margin-bottom:8px; }
+  header h1{ margin:0; font-size: 28px; color:#e6edf3; }
+  .q{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .q .qtitle{ font-size: 15.5px; color:#e6edf3; margin-bottom: 14px; }
+  .qtype{
+    display:inline-block;
+    font-size: 11px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 9px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .opt{
+    display:block;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .opt:hover{ border-color: var(--accent); }
+  .opt input{ margin-right: 10px; }
+  .opt.correct{ border-color: var(--good); background: rgba(63,185,80,.12); }
+  .opt.wrong{ border-color: var(--bad); background: rgba(248,81,73,.12); }
+  .explain{
+    display:none;
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  .ox-row{ display:flex; gap: 12px; }
+  .ox-row .opt{ flex:1; text-align:center; font-weight:600; }
+  .controls{ text-align:center; margin-top: 30px; }
+  button{
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover{ opacity:.9; }
+  #result{
+    display:none;
+    text-align:center;
+    margin-top: 20px;
+    font-size: 18px;
+    color: #e6edf3;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  footer{ margin-top:50px; color:var(--text-dim); font-size:13px; text-align:center; border-top:1px solid var(--border); padding-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">데이터분석 퀴즈 · 02</div>
+    <h1>NumPy 퀴즈</h1>
+  </header>
+
+  <form id="quiz">
+
+    <div class="q" data-answer="O">
+      <div class="qtitle"><span class="qtype">OX</span>1. 슬라이싱(<code>x[1:4]</code>)으로 만든 배열은 기본적으로 원본과 데이터를 공유하는 뷰(view)이며, 뷰의 원소를 바꾸면 원본도 함께 바뀐다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q1" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q1" value="X"> X</label>
+      </div>
+      <div class="explain">기본 슬라이싱은 새 메모리를 만들지 않고 원본 데이터를 참조하는 뷰를 생성한다. 완전히 독립된 배열이 필요하면 <code>copy()</code>를 사용해야 한다.</div>
+    </div>
+
+    <div class="q" data-answer="X">
+      <div class="qtitle"><span class="qtype">OX</span>2. <code>np.sort(x)</code>를 호출하면 원본 배열 <code>x</code> 자체가 정렬되어 바뀐다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q2" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q2" value="X"> X</label>
+      </div>
+      <div class="explain"><code>np.sort(x)</code>는 원본을 그대로 두고 정렬된 새 배열을 반환한다. 원본 배열 자체를 정렬하려면 메서드 형태인 <code>x.sort()</code>를 사용해야 한다.</div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="qtitle"><span class="qtype">4지선다</span>3. 모양이 <code>(3,)</code>인 배열과 <code>(3, 3)</code>인 배열을 비교 연산(<code>&gt;=</code>)하면 어떤 일이 일어나는가?</div>
+      <label class="opt"><input type="radio" name="q3" value="1"> 모양이 다르므로 항상 에러가 발생한다</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> 브로드캐스팅으로 (3,) 배열이 각 행에 대응되어 (3, 3) 모양의 결과가 나온다</label>
+      <label class="opt"><input type="radio" name="q3" value="3"> (3,) 배열이 자동으로 1개 원소로 축소된 뒤 비교된다</label>
+      <label class="opt"><input type="radio" name="q3" value="4"> 항상 False로만 이루어진 배열이 반환된다</label>
+      <div class="explain">조건이 맞으면 작은 배열이 큰 배열의 모양에 맞춰 브로드캐스팅되어, 각 행(또는 열)에 대응시켜 연산한 뒤 큰 배열과 같은 모양의 결과를 돌려준다.</div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="qtitle"><span class="qtype">4지선다</span>4. <code>np.where(x &gt; 25, x, -1)</code>의 동작으로 옳은 것은?</div>
+      <label class="opt"><input type="radio" name="q4" value="1"> 조건이 참인 원소만 추출한 1차원 배열을 반환한다</label>
+      <label class="opt"><input type="radio" name="q4" value="2"> 조건이 참이면 x의 값을, 거짓이면 -1을 채운 같은 모양의 배열을 반환한다</label>
+      <label class="opt"><input type="radio" name="q4" value="3"> 조건을 만족하는 위치의 인덱스만 반환한다</label>
+      <label class="opt"><input type="radio" name="q4" value="4"> x를 오름차순으로 정렬한 배열을 반환한다</label>
+      <div class="explain"><code>np.where(조건, 참값, 거짓값)</code>은 배열의 모양을 그대로 유지하면서 조건에 따라 값을 바꿔치기한다. 조건만 넘긴 <code>np.where(조건)</code>은 인덱스를 반환한다.</div>
+    </div>
+
+    <div class="q" data-answer="1">
+      <div class="qtitle"><span class="qtype">4지선다</span>5. 2차원 배열에서 <code>axis=0</code>과 <code>axis=1</code>에 대한 설명으로 옳은 것은?</div>
+      <label class="opt"><input type="radio" name="q5" value="1"> axis=0은 행 방향으로 집계해 열별 결과를, axis=1은 열 방향으로 집계해 행별 결과를 만든다</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> axis는 1차원 배열에서만 의미가 있다</label>
+      <label class="opt"><input type="radio" name="q5" value="3"> axis=1은 항상 배열 전체를 하나의 값으로 합친다</label>
+      <label class="opt"><input type="radio" name="q5" value="4"> axis 값을 바꿔도 결과는 항상 동일하다</label>
+      <div class="explain"><code>axis=0</code>은 행 방향으로 값을 모아 각 열의 결과를, <code>axis=1</code>은 열 방향으로 값을 모아 각 행의 결과를 계산한다. <code>axis</code>를 생략하면 전체 원소를 대상으로 계산한다.</div>
+    </div>
+
+  </form>
+
+  <div class="controls">
+    <button id="submitBtn" type="button">채점하기</button>
+  </div>
+  <div id="result"></div>
+
+  <footer>데이터분석 예제 &middot; 02.NumPy &middot; 퀴즈 (5문항)</footer>
+</div>
+
+<script>
+document.getElementById('submitBtn').addEventListener('click', function () {
+  const questions = document.querySelectorAll('.q');
+  let score = 0;
+
+  questions.forEach(q => {
+    const answer = q.getAttribute('data-answer');
+    const selected = q.querySelector('input[type=radio]:checked');
+    const opts = q.querySelectorAll('.opt');
+    const explain = q.querySelector('.explain');
+
+    opts.forEach(opt => {
+      opt.classList.remove('correct', 'wrong');
+      const input = opt.querySelector('input');
+      if (input.value === answer) opt.classList.add('correct');
+    });
+
+    if (selected) {
+      if (selected.value === answer) {
+        score++;
+      } else {
+        selected.closest('.opt').classList.add('wrong');
+      }
+    }
+    explain.style.display = 'block';
+  });
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.textContent = `총 ${questions.length}문항 중 ${score}문항 정답입니다. (${Math.round(score / questions.length * 100)}점)`;
+});
+</script>
+</body>
+</html>
