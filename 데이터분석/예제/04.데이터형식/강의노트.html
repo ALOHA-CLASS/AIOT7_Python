@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>04. 데이터형식 — 강의노트</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #56d364;
+    --code-bg: #1e2530;
+    --tag-bg: #21262d;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header.page{
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+  header.page .eyebrow{
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  header.page h1{
+    margin: 0;
+    font-size: 30px;
+    color: #e6edf3;
+  }
+  h2{
+    font-size: 20px;
+    color: #e6edf3;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+    margin-top: 48px;
+    margin-bottom: 18px;
+  }
+  section.card{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 8px;
+    font-size: 14.5px;
+  }
+  th, td{
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th{
+    background: var(--panel-alt);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) td{ background: rgba(255,255,255,0.015); }
+  code{
+    background: var(--code-bg);
+    color: #ffa657;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code","Consolas",monospace;
+    font-size: 13.5px;
+  }
+  .mermaid{
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    display:flex;
+    justify-content:center;
+  }
+  ul.checklist{
+    list-style: none;
+    padding-left: 0;
+  }
+  ul.checklist li{
+    padding: 8px 0 8px 30px;
+    position: relative;
+    border-bottom: 1px dashed var(--border);
+  }
+  ul.checklist li:last-child{ border-bottom: none; }
+  ul.checklist li::before{
+    content: "\2610";
+    position: absolute;
+    left: 0;
+    color: var(--accent-2);
+    font-size: 16px;
+  }
+  .badge{
+    display:inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 6px;
+  }
+  footer{
+    margin-top: 60px;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <div class="eyebrow">데이터분석 강의노트 · 04</div>
+    <h1>데이터형식</h1>
+    <div style="margin-top:10px;">
+      <span class="badge">CSV</span>
+      <span class="badge">Excel</span>
+      <span class="badge">JSON</span>
+      <span class="badge">결측치</span>
+    </div>
+  </header>
+
+  <h2>핵심 개념</h2>
+  <section class="card">
+    <table>
+      <tr><th>개념</th><th>설명</th></tr>
+      <tr><td>CSV (Comma-Separated Values)</td><td>값을 쉼표로 구분한 순수 텍스트 표 형식. 구조가 단순해 거의 모든 프로그램이 지원</td></tr>
+      <tr><td>Excel (.xlsx)</td><td>하나의 파일에 여러 시트(Sheet)를 담을 수 있는 표 형식. 서식·수식 포함 가능, <code>openpyxl</code> 필요</td></tr>
+      <tr><td>JSON (JavaScript Object Notation)</td><td>키-값 쌍 기반의 텍스트 형식. 중첩 구조 표현에 유리해 웹 API·설정 파일에 많이 사용</td></tr>
+      <tr><td>결측치(Missing Value)</td><td>표에서 값이 비어 있는 칸. pandas에서는 <code>NaN</code>으로 표시되며 분석 전 반드시 점검·처리 필요</td></tr>
+      <tr><td>인코딩(Encoding)</td><td>텍스트를 바이트로 저장하는 방식. 한글 CSV는 보통 <code>utf-8-sig</code>(BOM 포함)로 저장해야 엑셀에서도 안 깨짐</td></tr>
+    </table>
+  </section>
+
+  <h2>포맷별 특징 비교</h2>
+  <section class="card">
+    <table>
+      <tr><th>포맷</th><th>구조</th><th>여러 시트</th><th>가독성</th><th>대표 함수(읽기 / 쓰기)</th></tr>
+      <tr><td>CSV</td><td>2차원 표만 표현</td><td>불가</td><td>사람이 읽기 쉬움(단순 텍스트)</td><td><code>pd.read_csv</code> / <code>to_csv</code></td></tr>
+      <tr><td>Excel</td><td>2차원 표 + 서식</td><td>가능</td><td>전용 프로그램 필요</td><td><code>pd.read_excel</code> / <code>to_excel</code></td></tr>
+      <tr><td>JSON</td><td>중첩 가능한 키-값 구조</td><td>해당 없음(구조 자유)</td><td>사람이 읽을 수 있으나 중첩 시 복잡</td><td><code>json.load</code>/<code>pd.read_json</code> / <code>json.dump</code>·<code>to_json</code></td></tr>
+    </table>
+  </section>
+
+  <h2>전체 흐름</h2>
+  <div class="mermaid">
+flowchart LR
+    A["원본 파일 CSV / Excel / JSON"] --> B["pandas로 읽기 read_csv / read_excel / read_json"]
+    B --> C["구조 파악 head / info / describe"]
+    C --> D["결측치 점검 isnull"]
+    D --> E{"결측치 처리 방법"}
+    E -->|"버린다"| F["dropna"]
+    E -->|"채운다"| G["fillna mean/median/mode"]
+    F --> H["정제된 DataFrame"]
+    G --> H
+    H --> I["파일로 저장 to_csv / to_excel / to_json"]
+  </div>
+
+  <h2>주요 라이브러리</h2>
+  <section class="card">
+    <table>
+      <tr><th>라이브러리</th><th>역할</th></tr>
+      <tr><td><code>pandas</code></td><td>CSV/Excel/JSON을 DataFrame으로 읽고 쓰는 핵심 라이브러리</td></tr>
+      <tr><td><code>json</code></td><td>파이썬 표준 라이브러리. JSON 텍스트 ↔ 파이썬 리스트/딕셔너리 변환</td></tr>
+      <tr><td><code>openpyxl</code></td><td>pandas가 <code>.xlsx</code> 파일을 읽고 쓸 때 내부적으로 사용하는 엔진 (<code>pip install openpyxl</code>)</td></tr>
+      <tr><td><code>csv</code> (표준 라이브러리)</td><td>pandas 없이 CSV를 한 줄씩 다룰 때 사용하는 저수준 모듈 (참고용)</td></tr>
+    </table>
+  </section>
+
+  <h2>주요 기능 / 메소드 정리</h2>
+  <section class="card">
+    <table>
+      <tr><th>코드</th><th>기능</th></tr>
+      <tr><td><code>pd.read_csv(경로)</code></td><td>CSV 파일을 DataFrame으로 읽기</td></tr>
+      <tr><td><code>df.to_csv(경로, index=False, encoding='utf-8-sig')</code></td><td>DataFrame을 한글이 안 깨지는 CSV로 저장</td></tr>
+      <tr><td><code>pd.read_excel(경로, sheet_name='Sheet1')</code></td><td>엑셀 파일의 특정 시트를 DataFrame으로 읽기</td></tr>
+      <tr><td><code>pd.ExcelFile(경로).sheet_names</code></td><td>엑셀 파일 안의 시트 이름 목록 확인</td></tr>
+      <tr><td><code>df.to_excel(경로, index=False)</code></td><td>DataFrame을 엑셀 파일로 저장</td></tr>
+      <tr><td><code>json.load(파일객체)</code> / <code>json.dump(객체, 파일객체)</code></td><td>JSON 텍스트 읽기 / 파이썬 객체를 JSON으로 쓰기</td></tr>
+      <tr><td><code>pd.DataFrame(리스트)</code></td><td>딕셔너리의 리스트를 DataFrame으로 변환</td></tr>
+      <tr><td><code>df.to_dict(orient='records')</code></td><td>DataFrame을 딕셔너리의 리스트로 변환</td></tr>
+      <tr><td><code>pd.read_json(...)</code> / <code>df.to_json(..., force_ascii=False)</code></td><td>JSON 파일을 DataFrame으로 바로 읽기 / 쓰기</td></tr>
+      <tr><td><code>df.head()</code> / <code>df.info()</code> / <code>df.describe()</code></td><td>앞부분 미리보기 / 구조 확인 / 숫자 열 요약 통계</td></tr>
+      <tr><td><code>df.isnull().sum()</code> / <code>df.isnull().mean() * 100</code></td><td>열별 결측 개수 / 결측 비율(%)</td></tr>
+      <tr><td><code>df.dropna()</code> / <code>df.dropna(axis=1)</code></td><td>결측이 있는 행 제거 / 열 제거</td></tr>
+      <tr><td><code>df.fillna({열이름: 값})</code></td><td>지정한 열의 결측값을 평균/중앙값/최빈값 등으로 채우기</td></tr>
+    </table>
+  </section>
+
+  <h2>결측치 처리 방법 비교</h2>
+  <section class="card">
+    <table>
+      <tr><th>방법</th><th>장점</th><th>단점</th><th>적합한 상황</th></tr>
+      <tr><td><code>dropna()</code></td><td>구현이 간단, 결측치 위험 없음</td><td>행/열 전체 손실 발생</td><td>결측 비율이 매우 낮을 때</td></tr>
+      <tr><td><code>fillna(mean/median)</code></td><td>데이터(행)를 보존</td><td>값을 추정해 채우므로 왜곡 가능</td><td>숫자형 열, 결측 비율이 적당할 때</td></tr>
+      <tr><td><code>fillna(mode)</code></td><td>범주형 열에도 적용 가능</td><td>다수 범주로 쏠릴 수 있음</td><td>문자열/범주형 열</td></tr>
+    </table>
+  </section>
+
+  <h2>체크리스트</h2>
+  <section class="card">
+    <ul class="checklist">
+      <li><code>pd.read_csv</code>/<code>read_excel</code>로 읽은 직후 <code>head()</code>·<code>info()</code>로 구조를 확인했는가?</li>
+      <li>한글이 포함된 CSV를 저장할 때 <code>encoding='utf-8-sig'</code>를 지정했는가?</li>
+      <li>JSON의 리스트(딕셔너리) ↔ DataFrame 변환(<code>pd.DataFrame</code>, <code>to_dict(orient='records')</code>) 방향을 모두 이해했는가?</li>
+      <li>저장 전에 <code>isnull()</code>로 결측치 유무와 비율을 점검했는가?</li>
+      <li>결측치를 버릴지(<code>dropna</code>) 채울지(<code>fillna</code>) 열의 성격(숫자형/범주형)에 맞게 선택했는가?</li>
+    </ul>
+  </section>
+
+  <footer>데이터분석 예제 &middot; 04.데이터형식 &middot; 강의노트</footer>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "dark" });
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03. Pandas — 퀴즈</title>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --good: #3fb950;
+    --bad: #f85149;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{ max-width: 760px; margin: 0 auto; padding: 48px 24px 96px; }
+  header{ border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 32px; }
+  header .eyebrow{ color: var(--accent); font-size: 13px; letter-spacing:.08em; text-transform: uppercase; margin-bottom:8px; }
+  header h1{ margin:0; font-size: 28px; color:#e6edf3; }
+  .q{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .q .qtitle{ font-size: 15.5px; color:#e6edf3; margin-bottom: 14px; }
+  .qtype{
+    display:inline-block;
+    font-size: 11px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 9px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .opt{
+    display:block;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .opt:hover{ border-color: var(--accent); }
+  .opt input{ margin-right: 10px; }
+  .opt.correct{ border-color: var(--good); background: rgba(63,185,80,.12); }
+  .opt.wrong{ border-color: var(--bad); background: rgba(248,81,73,.12); }
+  .explain{
+    display:none;
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  .ox-row{ display:flex; gap: 12px; }
+  .ox-row .opt{ flex:1; text-align:center; font-weight:600; }
+  .controls{ text-align:center; margin-top: 30px; }
+  button{
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover{ opacity:.9; }
+  #result{
+    display:none;
+    text-align:center;
+    margin-top: 20px;
+    font-size: 18px;
+    color: #e6edf3;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  footer{ margin-top:50px; color:var(--text-dim); font-size:13px; text-align:center; border-top:1px solid var(--border); padding-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">데이터분석 퀴즈 · 03</div>
+    <h1>Pandas 퀴즈</h1>
+  </header>
+
+  <form id="quiz">
+
+    <div class="q" data-answer="X">
+      <div class="qtitle"><span class="qtype">OX</span>1. <code>iloc</code>로 슬라이스를 가져올 때 <code>data.iloc[1:4]</code>는 인덱스 1, 2, 3, 4번 값을 모두 포함한다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q1" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q1" value="X"> X</label>
+      </div>
+      <div class="explain"><code>iloc</code>의 위치 슬라이스는 파이썬 리스트처럼 끝 위치를 포함하지 않으므로 <code>iloc[1:4]</code>는 1, 2, 3번만 포함한다. 끝을 포함하는 것은 <code>loc</code>의 라벨 슬라이스다.</div>
+    </div>
+
+    <div class="q" data-answer="O">
+      <div class="qtitle"><span class="qtype">OX</span>2. <code>pd.DataFrame({'Name': [...], 'Age': [...]})</code>처럼 딕셔너리로 DataFrame을 만들면 딕셔너리의 키가 열(column) 이름이 된다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q2" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q2" value="X"> X</label>
+      </div>
+      <div class="explain">딕셔너리로 DataFrame을 만들면 키는 열 이름이 되고, 각 값(리스트)의 같은 위치 원소들이 모여 한 행을 이룬다.</div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="qtitle"><span class="qtype">4지선다</span>3. 다음 중 <code>data.loc[(data['Score'] &gt;= 90) &amp; (data['Name'] == 'Bee'), 'Score'] = 100</code> 코드에 대한 설명으로 옳은 것은?</div>
+      <label class="opt"><input type="radio" name="q3" value="1"> Score가 90 이상이거나 이름이 Bee인 모든 행의 Score를 100으로 바꾼다</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> Score가 90 이상이면서 동시에 이름이 Bee인 행의 Score만 100으로 바꾼다</label>
+      <label class="opt"><input type="radio" name="q3" value="3"> 조건과 무관하게 모든 행의 Score를 100으로 바꾼다</label>
+      <label class="opt"><input type="radio" name="q3" value="4"> 이 코드는 오류를 발생시킨다</label>
+      <div class="explain"><code>&amp;</code>는 AND 조건이므로 두 조건을 모두 만족하는 행만 선택되어 수정된다. OR을 쓰려면 <code>|</code>를 사용해야 한다.</div>
+    </div>
+
+    <div class="q" data-answer="3">
+      <div class="qtitle"><span class="qtype">4지선다</span>4. 두 DataFrame <code>df1</code>, <code>df2</code>를 공통 키 열 <code>'ID'</code>를 기준으로 합치되, <code>df1</code>의 모든 행은 유지하고 <code>df2</code>에 짝이 없는 값은 결측으로 채우고 싶을 때 적절한 코드는?</div>
+      <label class="opt"><input type="radio" name="q4" value="1"> <code>pd.concat([df1, df2], axis=1)</code></label>
+      <label class="opt"><input type="radio" name="q4" value="2"> <code>pd.merge(df1, df2, on='ID', how='inner')</code></label>
+      <label class="opt"><input type="radio" name="q4" value="3"> <code>pd.merge(df1, df2, on='ID', how='left')</code></label>
+      <label class="opt"><input type="radio" name="q4" value="4"> <code>df1.sort_values(by='ID')</code></label>
+      <div class="explain"><code>how='left'</code>는 왼쪽(df1)의 행을 모두 유지하면서, 오른쪽(df2)에 대응하는 키가 없으면 결측값(NaN)으로 채운다. <code>how='inner'</code>는 양쪽에 모두 있는 키만 남긴다.</div>
+    </div>
+
+    <div class="q" data-answer="4">
+      <div class="qtitle"><span class="qtype">4지선다</span>5. <code>data.groupby('Category')['Values'].agg(['sum', 'mean', 'count'])</code> 코드의 결과로 가장 알맞은 설명은?</div>
+      <label class="opt"><input type="radio" name="q5" value="1"> Category 열을 삭제하고 Values 열만 반환한다</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> 전체 데이터에 대해 합계, 평균, 개수를 각각 한 번씩만 계산한다</label>
+      <label class="opt"><input type="radio" name="q5" value="3"> Category별로 행을 무작위로 섞어서 반환한다</label>
+      <label class="opt"><input type="radio" name="q5" value="4"> Category 값이 같은 행끼리 묶은 뒤, 그룹마다 Values의 합계·평균·개수를 각각 구해 표로 반환한다</label>
+      <div class="explain"><code>groupby('Category')</code>로 같은 Category 값을 가진 행을 하나의 그룹으로 묶고, <code>['Values'].agg([...])</code>로 그룹마다 지정한 여러 집계 함수를 동시에 적용한다.</div>
+    </div>
+
+  </form>
+
+  <div class="controls">
+    <button id="submitBtn" type="button">채점하기</button>
+  </div>
+  <div id="result"></div>
+
+  <footer>데이터분석 예제 &middot; 03.Pandas &middot; 퀴즈 (5문항)</footer>
+</div>
+
+<script>
+document.getElementById('submitBtn').addEventListener('click', function () {
+  const questions = document.querySelectorAll('.q');
+  let score = 0;
+
+  questions.forEach(q => {
+    const answer = q.getAttribute('data-answer');
+    const selected = q.querySelector('input[type=radio]:checked');
+    const opts = q.querySelectorAll('.opt');
+    const explain = q.querySelector('.explain');
+
+    opts.forEach(opt => {
+      opt.classList.remove('correct', 'wrong');
+      const input = opt.querySelector('input');
+      if (input.value === answer) opt.classList.add('correct');
+    });
+
+    if (selected) {
+      if (selected.value === answer) {
+        score++;
+      } else {
+        selected.closest('.opt').classList.add('wrong');
+      }
+    }
+    explain.style.display = 'block';
+  });
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.textContent = `총 ${questions.length}문항 중 ${score}문항 정답입니다. (${Math.round(score / questions.length * 100)}점)`;
+});
+</script>
+</body>
+</html>

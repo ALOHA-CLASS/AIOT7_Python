@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>05. 데이터시각화 — 강의노트</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #56d364;
+    --code-bg: #1e2530;
+    --tag-bg: #21262d;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header.page{
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+  header.page .eyebrow{
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  header.page h1{
+    margin: 0;
+    font-size: 30px;
+    color: #e6edf3;
+  }
+  h2{
+    font-size: 20px;
+    color: #e6edf3;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+    margin-top: 48px;
+    margin-bottom: 18px;
+  }
+  section.card{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 8px;
+    font-size: 14.5px;
+  }
+  th, td{
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th{
+    background: var(--panel-alt);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) td{ background: rgba(255,255,255,0.015); }
+  code{
+    background: var(--code-bg);
+    color: #ffa657;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code","Consolas",monospace;
+    font-size: 13.5px;
+  }
+  .mermaid{
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    display:flex;
+    justify-content:center;
+  }
+  ul.checklist{
+    list-style: none;
+    padding-left: 0;
+  }
+  ul.checklist li{
+    padding: 8px 0 8px 30px;
+    position: relative;
+    border-bottom: 1px dashed var(--border);
+  }
+  ul.checklist li:last-child{ border-bottom: none; }
+  ul.checklist li::before{
+    content: "\2610";
+    position: absolute;
+    left: 0;
+    color: var(--accent-2);
+    font-size: 16px;
+  }
+  .badge{
+    display:inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 6px;
+  }
+  footer{
+    margin-top: 60px;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <div class="eyebrow">데이터분석 강의노트 · 05</div>
+    <h1>데이터시각화</h1>
+    <div style="margin-top:10px;">
+      <span class="badge">Matplotlib</span>
+      <span class="badge">Seaborn</span>
+      <span class="badge">한글 폰트</span>
+      <span class="badge">서브플롯</span>
+    </div>
+  </header>
+
+  <h2>핵심 개념</h2>
+  <section class="card">
+    <table>
+      <tr><th>개념</th><th>설명</th></tr>
+      <tr><td>Figure</td><td>그래프 전체를 담는 도화지(창/이미지) 단위. <code>plt.figure(figsize=(w, h))</code>로 크기 지정</td></tr>
+      <tr><td>Axes</td><td>Figure 위에서 실제로 선·막대·점 등이 그려지는 좌표축(그래프 영역) 하나하나</td></tr>
+      <tr><td>한글 폰트 설정</td><td>Matplotlib 기본 글꼴은 한글 미지원. Windows는 <code>Malgun Gothic</code>, Colab은 <code>Noto Sans CJK</code> 설치 필요</td></tr>
+      <tr><td><code>axes.unicode_minus</code></td><td>마이너스 기호가 네모로 깨지는 것을 막기 위해 <code>False</code>로 설정</td></tr>
+      <tr><td>Seaborn</td><td>Matplotlib 위에서 동작하는 통계 시각화 라이브러리. pandas DataFrame과 바로 연동</td></tr>
+      <tr><td>서브플롯(Subplots)</td><td>하나의 Figure 안에 여러 Axes를 격자로 배치(<code>plt.subplots(행, 열)</code>)</td></tr>
+      <tr><td>이중 축(twinx)</td><td>x축은 공유하고 y축만 독립적인 보조 축을 추가해 단위가 다른 데이터를 겹쳐 표현</td></tr>
+      <tr><td>집계 시각화</td><td><code>groupby().agg()</code> 등으로 원본 데이터를 먼저 집계한 뒤 그 결과를 그래프로 표현하는 방식</td></tr>
+    </table>
+  </section>
+
+  <h2>전체 흐름</h2>
+  <div class="mermaid">
+flowchart LR
+    A["Matplotlib 기초 버전확인/기본 plot"] --> B["한글 폰트 설정 Windows: Malgun Gothic / Colab: Noto CJK"]
+    B --> C["Seaborn 기초 heatmap/clustermap/boxplot/countplot"]
+    C --> D["다양한 차트 유형 막대·히스토그램·박스플롯·파이"]
+    D --> E["다양한 차트 유형 산점도·선그래프·집계시각화"]
+    E --> F["그래프 꾸미기와 서브플롯 twinx/오버레이/스타일링"]
+  </div>
+
+  <h2>주요 라이브러리</h2>
+  <section class="card">
+    <table>
+      <tr><th>라이브러리</th><th>역할</th></tr>
+      <tr><td><code>matplotlib.pyplot</code></td><td>그래프를 생성하고 꾸미는 핵심 인터페이스 (<code>plt</code>로 관례적으로 임포트)</td></tr>
+      <tr><td><code>matplotlib</code> (<code>mpl</code>)</td><td>전역 설정(폰트, rcParams 등)을 다루는 최상위 패키지</td></tr>
+      <tr><td><code>seaborn</code> (<code>sns</code>)</td><td>Matplotlib 기반 통계 시각화 라이브러리. DataFrame과 자연스럽게 연동</td></tr>
+      <tr><td><code>pandas</code></td><td>표 형태 데이터를 만들고, <code>groupby()</code>로 집계해 시각화에 넘기는 데 사용</td></tr>
+      <tr><td><code>numpy</code></td><td>난수/배열 생성, 막대 위치 계산(<code>np.arange</code>) 등에 사용</td></tr>
+    </table>
+  </section>
+
+  <h2>주요 기능 / 메소드 정리 — Matplotlib</h2>
+  <section class="card">
+    <table>
+      <tr><th>함수</th><th>기능</th></tr>
+      <tr><td><code>plt.plot(x, y)</code></td><td>선 그래프. <code>color</code>, <code>linestyle</code>, <code>label</code>, <code>marker</code> 등으로 스타일 지정</td></tr>
+      <tr><td><code>plt.bar(x, y)</code> / <code>plt.barh(x, y)</code></td><td>세로/가로 막대그래프. <code>bottom</code>으로 누적 막대 구성</td></tr>
+      <tr><td><code>plt.hist(data, bins=n)</code></td><td>히스토그램. 연속형 데이터의 분포(빈도)를 구간별로 표시</td></tr>
+      <tr><td><code>plt.scatter(x, y, s=, c=)</code></td><td>산점도. <code>s</code>(크기)·<code>c</code>(색)로 세 번째·네 번째 변수 추가 표현(버블 차트)</td></tr>
+      <tr><td><code>plt.pie(sizes, labels=, autopct=)</code></td><td>파이차트. <code>wedgeprops=dict(width=.)</code>로 도넛 모양</td></tr>
+      <tr><td><code>plt.boxplot(data)</code></td><td>박스플롯. 중앙값/사분위수/이상치를 상자 그림으로 요약</td></tr>
+      <tr><td><code>plt.fill_between(x, y1, y2)</code></td><td>두 선(또는 선과 기준선) 사이 영역을 채워 차이를 강조</td></tr>
+      <tr><td><code>plt.stackplot(x, y1, y2, ...)</code></td><td>여러 계열을 누적한 영역 그래프</td></tr>
+      <tr><td><code>plt.subplots(행, 열)</code></td><td>Figure와 Axes 배열을 함께 생성해 여러 그래프를 격자로 배치</td></tr>
+      <tr><td><code>ax.twinx()</code></td><td>x축 공유, y축만 독립적인 보조 Axes 생성(단위가 다른 데이터 겹치기)</td></tr>
+      <tr><td><code>plt.legend()</code> / <code>plt.grid()</code></td><td>범례 표시 / 격자선 표시</td></tr>
+      <tr><td><code>plt.title/xlabel/ylabel</code></td><td>제목과 축 이름 설정</td></tr>
+      <tr><td><code>plt.savefig(path)</code></td><td>그래프를 이미지 파일로 저장 (<code>plt.show()</code>보다 먼저 호출)</td></tr>
+      <tr><td><code>plt.rcParams['font.family']</code></td><td>기본 글꼴 지정(한글 폰트 설정에 사용)</td></tr>
+    </table>
+  </section>
+
+  <h2>주요 기능 / 메소드 정리 — Seaborn</h2>
+  <section class="card">
+    <table>
+      <tr><th>함수</th><th>기능</th></tr>
+      <tr><td><code>sns.heatmap(data, annot=, cmap=)</code></td><td>2차원 표 값을 색상으로 표현하는 히트맵</td></tr>
+      <tr><td><code>sns.clustermap(data, cmap=)</code></td><td>값의 유사성을 계층적으로 군집화한 뒤 히트맵으로 표현</td></tr>
+      <tr><td><code>sns.boxplot(data=df, x=, y=)</code></td><td>DataFrame 기반 박스플롯. 그룹별 분포 비교에 적합</td></tr>
+      <tr><td><code>sns.countplot(data=df, x=)</code></td><td>범주형 값의 등장 횟수를 자동 집계해 막대로 표현</td></tr>
+      <tr><td><code>sns.histplot(data, kde=True)</code></td><td>히스토그램 + 커널 밀도 추정(KDE) 곡선을 함께 표시</td></tr>
+    </table>
+  </section>
+
+  <h2>한글 폰트 설정 비교</h2>
+  <section class="card">
+    <table>
+      <tr><th>환경</th><th>설정 코드</th></tr>
+      <tr><td>로컬 Windows (VSCode 등)</td><td><code>plt.rcParams['font.family'] = 'Malgun Gothic'</code> + <code>plt.rcParams['axes.unicode_minus'] = False</code></td></tr>
+      <tr><td>Google Colab (리눅스)</td><td><code>!apt-get -qq install fonts-noto-cjk</code> 설치 후 <code>mpl.rc('font', family='Noto Sans CJK JP')</code></td></tr>
+    </table>
+  </section>
+
+  <h2>체크리스트</h2>
+  <section class="card">
+    <ul class="checklist">
+      <li>실행 환경(로컬 Windows vs Colab)에 맞는 한글 폰트 설정 코드를 사용했는가?</li>
+      <li><code>axes.unicode_minus = False</code>로 마이너스 기호 깨짐을 방지했는가?</li>
+      <li>막대/히스토그램/박스플롯/파이 중 데이터 특성에 맞는 차트를 선택했는가?</li>
+      <li>산점도와 선 그래프 중 어떤 경우에 어떤 차트가 적합한지 설명할 수 있는가?</li>
+      <li><code>groupby().agg()</code>로 집계한 결과를 그래프로 표현해보았는가?</li>
+      <li>서브플롯(<code>subplots</code>)과 이중 축(<code>twinx</code>)의 차이와 쓰임을 구분할 수 있는가?</li>
+    </ul>
+  </section>
+
+  <footer>데이터분석 예제 &middot; 05.데이터시각화 &middot; 강의노트</footer>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "dark" });
+</script>
+</body>
+</html>

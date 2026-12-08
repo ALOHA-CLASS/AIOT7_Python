@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>07. 공공데이터 수집과분석 — 퀴즈</title>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --good: #3fb950;
+    --bad: #f85149;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{ max-width: 760px; margin: 0 auto; padding: 48px 24px 96px; }
+  header{ border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 32px; }
+  header .eyebrow{ color: var(--accent); font-size: 13px; letter-spacing:.08em; text-transform: uppercase; margin-bottom:8px; }
+  header h1{ margin:0; font-size: 28px; color:#e6edf3; }
+  .q{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .q .qtitle{ font-size: 15.5px; color:#e6edf3; margin-bottom: 14px; }
+  .qtype{
+    display:inline-block;
+    font-size: 11px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 1px 9px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .opt{
+    display:block;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+  .opt:hover{ border-color: var(--accent); }
+  .opt input{ margin-right: 10px; }
+  .opt.correct{ border-color: var(--good); background: rgba(63,185,80,.12); }
+  .opt.wrong{ border-color: var(--bad); background: rgba(248,81,73,.12); }
+  .explain{
+    display:none;
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: var(--text-dim);
+    border-left: 3px solid var(--accent);
+    padding-left: 10px;
+  }
+  .ox-row{ display:flex; gap: 12px; }
+  .ox-row .opt{ flex:1; text-align:center; font-weight:600; }
+  .controls{ text-align:center; margin-top: 30px; }
+  button{
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover{ opacity:.9; }
+  #result{
+    display:none;
+    text-align:center;
+    margin-top: 20px;
+    font-size: 18px;
+    color: #e6edf3;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  footer{ margin-top:50px; color:var(--text-dim); font-size:13px; text-align:center; border-top:1px solid var(--border); padding-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">데이터분석 퀴즈 · 07</div>
+    <h1>공공데이터 수집과분석 퀴즈</h1>
+  </header>
+
+  <form id="quiz">
+
+    <div class="q" data-answer="X">
+      <div class="qtitle"><span class="qtype">OX</span>1. 공공데이터 포털이나 열린데이터 광장에서 내려받은 CSV 파일은 항상 UTF-8로 인코딩되어 있으므로 <code>encoding</code> 옵션을 따로 지정할 필요가 없다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q1" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q1" value="X"> X</label>
+      </div>
+      <div class="explain">국내 공공데이터는 EUC-KR로 배포되는 경우가 많아, 읽을 때 <code>pd.read_csv(..., encoding='euc-kr')</code>처럼 인코딩을 맞춰 지정해야 한다.</div>
+    </div>
+
+    <div class="q" data-answer="O">
+      <div class="qtitle"><span class="qtype">OX</span>2. <code>groupby()</code>로 범주형 열을 묶은 뒤 <code>mean()</code>이나 <code>size()</code> 같은 집계 함수를 적용하면 범주별 통계를 구할 수 있다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q2" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q2" value="X"> X</label>
+      </div>
+      <div class="explain"><code>groupby('열')[...].mean()</code>처럼 묶은 뒤 집계 함수를 호출하면 범주(예: 시도, 시간대)별 평균/건수 등을 구할 수 있다.</div>
+    </div>
+
+    <div class="q" data-answer="1">
+      <div class="qtitle"><span class="qtype">4지선다</span>3. <code>data.resample('D', on='측정일시')['미세먼지'].mean()</code>의 역할은 무엇인가?</div>
+      <label class="opt"><input type="radio" name="q3" value="1"> 측정일시를 기준으로 하루 단위로 묶어 미세먼지의 평균을 구한다</label>
+      <label class="opt"><input type="radio" name="q3" value="2"> 미세먼지 열의 결측값을 0으로 채운다</label>
+      <label class="opt"><input type="radio" name="q3" value="3"> 측정일시 열을 기준으로 중복된 행을 제거한다</label>
+      <label class="opt"><input type="radio" name="q3" value="4"> 미세먼지 열을 알파벳 순으로 정렬한다</label>
+      <div class="explain"><code>resample('D', on=...)</code>은 지정한 날짜 열을 기준으로 데이터를 하루(D) 단위로 재집계하는 시계열 전용 집계 방법이다.</div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="qtitle"><span class="qtype">4지선다</span>4. <code>'1,234,567'</code>처럼 천 단위 구분 쉼표가 포함된 숫자 열을 가진 CSV를 <code>pd.read_csv</code>로 올바르게 숫자형으로 읽으려면 어떤 옵션을 사용해야 하는가?</div>
+      <label class="opt"><input type="radio" name="q4" value="1"> <code>header=None</code></label>
+      <label class="opt"><input type="radio" name="q4" value="2"> <code>thousands=','</code></label>
+      <label class="opt"><input type="radio" name="q4" value="3"> <code>parse_dates=True</code></label>
+      <label class="opt"><input type="radio" name="q4" value="4"> <code>index_col=0</code></label>
+      <div class="explain"><code>thousands=','</code>를 지정하면 숫자 안의 천 단위 구분 쉼표를 제거하면서 숫자형(int/float)으로 바로 읽을 수 있다.</div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="qtitle"><span class="qtype">4지선다</span>5. 대기오염 데이터에서 미세먼지 값이 <code>-999</code>처럼 음수로 기록된 행을 발견했다. 가장 합리적인 해석은?</div>
+      <label class="opt"><input type="radio" name="q5" value="1"> 미세먼지 농도가 매우 낮다는 정상 측정값이다</label>
+      <label class="opt"><input type="radio" name="q5" value="2"> 결측 또는 측정 오류를 나타내는 특수 코드(센티널 값)일 가능성이 크다</label>
+      <label class="opt"><input type="radio" name="q5" value="3"> 반드시 입력 오타이므로 값의 부호만 바꾸면 된다</label>
+      <label class="opt"><input type="radio" name="q5" value="4"> 분석에 아무 영향이 없으므로 그대로 평균에 포함시켜도 된다</label>
+      <div class="explain">농도 값은 물리적으로 음수가 될 수 없으므로, 음수는 센서 오류나 결측을 표시하는 특수 코드인 경우가 많다. <code>&gt;= 0</code> 조건으로 걸러낸 뒤 집계해야 한다.</div>
+    </div>
+
+  </form>
+
+  <div class="controls">
+    <button id="submitBtn" type="button">채점하기</button>
+  </div>
+  <div id="result"></div>
+
+  <footer>데이터분석 예제 &middot; 07.공공데이터_수집과분석 &middot; 퀴즈 (5문항)</footer>
+</div>
+
+<script>
+document.getElementById('submitBtn').addEventListener('click', function () {
+  const questions = document.querySelectorAll('.q');
+  let score = 0;
+
+  questions.forEach(q => {
+    const answer = q.getAttribute('data-answer');
+    const selected = q.querySelector('input[type=radio]:checked');
+    const opts = q.querySelectorAll('.opt');
+    const explain = q.querySelector('.explain');
+
+    opts.forEach(opt => {
+      opt.classList.remove('correct', 'wrong');
+      const input = opt.querySelector('input');
+      if (input.value === answer) opt.classList.add('correct');
+    });
+
+    if (selected) {
+      if (selected.value === answer) {
+        score++;
+      } else {
+        selected.closest('.opt').classList.add('wrong');
+      }
+    }
+    explain.style.display = 'block';
+  });
+
+  const result = document.getElementById('result');
+  result.style.display = 'block';
+  result.textContent = `총 ${questions.length}문항 중 ${score}문항 정답입니다. (${Math.round(score / questions.length * 100)}점)`;
+});
+</script>
+</body>
+</html>

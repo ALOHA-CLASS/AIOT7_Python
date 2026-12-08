@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>06. 데이터전처리와분석 — 강의노트</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #56d364;
+    --code-bg: #1e2530;
+    --tag-bg: #21262d;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header.page{
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+  header.page .eyebrow{
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  header.page h1{
+    margin: 0;
+    font-size: 30px;
+    color: #e6edf3;
+  }
+  h2{
+    font-size: 20px;
+    color: #e6edf3;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+    margin-top: 48px;
+    margin-bottom: 18px;
+  }
+  section.card{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 8px;
+    font-size: 14.5px;
+  }
+  th, td{
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th{
+    background: var(--panel-alt);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) td{ background: rgba(255,255,255,0.015); }
+  code{
+    background: var(--code-bg);
+    color: #ffa657;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code","Consolas",monospace;
+    font-size: 13.5px;
+  }
+  .mermaid{
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    display:flex;
+    justify-content:center;
+  }
+  ul.checklist{
+    list-style: none;
+    padding-left: 0;
+  }
+  ul.checklist li{
+    padding: 8px 0 8px 30px;
+    position: relative;
+    border-bottom: 1px dashed var(--border);
+  }
+  ul.checklist li:last-child{ border-bottom: none; }
+  ul.checklist li::before{
+    content: "\2610";
+    position: absolute;
+    left: 0;
+    color: var(--accent-2);
+    font-size: 16px;
+  }
+  .badge{
+    display:inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 6px;
+  }
+  footer{
+    margin-top: 60px;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <div class="eyebrow">데이터분석 강의노트 · 06</div>
+    <h1>데이터전처리와분석</h1>
+    <div style="margin-top:10px;">
+      <span class="badge">결측치</span>
+      <span class="badge">이상치</span>
+      <span class="badge">인코딩</span>
+      <span class="badge">EDA</span>
+      <span class="badge">상관관계</span>
+    </div>
+  </header>
+
+  <h2>핵심 개념</h2>
+  <section class="card">
+    <table>
+      <tr><th>개념</th><th>설명</th></tr>
+      <tr><td>결측치(Missing Value)</td><td>값이 비어 있는 셀. <code>NaN</code>으로 표시되며 <code>isnull()</code>/<code>isna()</code>로 탐지</td></tr>
+      <tr><td>대체(Imputation)</td><td>결측치를 평균/중위수/최빈값/특정 문자열 등으로 채우는 작업 (<code>fillna</code>)</td></tr>
+      <tr><td>제거(Dropping)</td><td>결측치가 있는 행/열을 통째로 버리는 방법 (<code>dropna</code>). 데이터 손실이 크므로 신중히 사용</td></tr>
+      <tr><td>이상치(Outlier)</td><td>다른 값들과 크게 동떨어진 값. 상자 그림(box plot), 산점도로 시각적으로 탐지</td></tr>
+      <tr><td>범주형 변수(Categorical Variable)</td><td>성별, 등급처럼 유한한 범주로 구분되는 변수. 레이블/원-핫 인코딩으로 숫자화</td></tr>
+      <tr><td>레이블 인코딩(Label Encoding)</td><td>범주를 0, 1, 2 ... 정수로 매핑. 순서가 없는 변수에 쓰면 크기 관계로 오인될 위험</td></tr>
+      <tr><td>원-핫 인코딩(One-Hot Encoding)</td><td>범주마다 0/1 열을 따로 만들어, 순서·크기 관계가 없는 변수에 적합 (<code>pd.get_dummies</code>)</td></tr>
+      <tr><td>클래스 불균형(Class Imbalance)</td><td>목표 변수의 한 범주가 극단적으로 적은 상태. 정확도만으로 평가하면 오판하기 쉬움</td></tr>
+      <tr><td>EDA(Exploratory Data Analysis)</td><td>본격적인 모델링 전에 분포/관계를 시각화·통계로 탐색하는 과정</td></tr>
+      <tr><td>상관계수(Correlation Coefficient)</td><td>두 수치형 변수가 함께 변하는 정도를 -1~1 사이 값으로 나타낸 지표 (<code>corr</code>)</td></tr>
+    </table>
+  </section>
+
+  <h2>전체 흐름</h2>
+  <div class="mermaid">
+flowchart LR
+    A["원시 데이터 수집 CSV 읽기"] --> B["구조 확인 info/describe"]
+    B --> C["결측치 확인 isnull().sum()"]
+    C --> D["결측치 처리 fillna/dropna"]
+    D --> E["범주형 인코딩 map/get_dummies"]
+    E --> F["EDA/통계 분석 시각화, corr, groupby"]
+    F --> G["인사이트 도출 다음 단계(모델링) 설계"]
+  </div>
+
+  <h2>주요 라이브러리</h2>
+  <section class="card">
+    <table>
+      <tr><th>라이브러리</th><th>역할</th></tr>
+      <tr><td><code>pandas</code></td><td>CSV 로딩, 결측치 처리, 통계 요약, 인코딩 등 표 데이터 처리의 핵심</td></tr>
+      <tr><td><code>numpy</code></td><td>수치 연산, 배열 처리, pandas 내부 연산의 기반</td></tr>
+      <tr><td><code>seaborn</code></td><td><code>countplot</code>, <code>histplot</code>, <code>boxplot</code>, <code>heatmap</code> 등 통계 시각화에 특화된 라이브러리</td></tr>
+      <tr><td><code>matplotlib.pyplot</code></td><td>Figure 생성, 제목/축 라벨/범례 등 그래프를 세밀하게 꾸미는 저수준 인터페이스</td></tr>
+    </table>
+  </section>
+
+  <h2>주요 기능 / 메소드 정리</h2>
+  <section class="card">
+    <table>
+      <tr><th>메소드/코드</th><th>기능</th></tr>
+      <tr><td><code>df.info()</code></td><td>열 이름, 비결측 개수, 자료형, 메모리 사용량 등 구조 요약</td></tr>
+      <tr><td><code>df.describe()</code></td><td>수치형 열의 개수/평균/표준편차/최소·최대/사분위수 요약</td></tr>
+      <tr><td><code>df.isnull().sum()</code></td><td>열별 결측치 개수 집계</td></tr>
+      <tr><td><code>df.isnull().sum().sum()</code></td><td>전체 결측치 총합 (0이면 결측 처리가 끝난 것)</td></tr>
+      <tr><td><code>df['col'].fillna(값)</code></td><td>결측치를 지정한 값(상수/중위수/최빈값 등)으로 채움</td></tr>
+      <tr><td><code>df['col'].dropna()</code></td><td>결측치가 있는 행/값을 제거</td></tr>
+      <tr><td><code>Series.median()</code></td><td>중위수. 극단값(이상치)의 영향을 덜 받는 대표값</td></tr>
+      <tr><td><code>Series.mode()[0]</code></td><td>최빈값. 범주형 변수의 결측치를 채울 때 흔히 사용</td></tr>
+      <tr><td><code>df['col'].value_counts()</code></td><td>범주별 등장 횟수 집계</td></tr>
+      <tr><td><code>df['col'].map(딕셔너리)</code></td><td>딕셔너리 매핑으로 레이블 인코딩 수행</td></tr>
+      <tr><td><code>pd.get_dummies(df, columns=[...])</code></td><td>범주형 열을 0/1 더미 변수로 원-핫 인코딩</td></tr>
+      <tr><td><code>df.select_dtypes(include=[...])</code></td><td>지정한 자료형의 열만 선택 (예: 수치형만 추출)</td></tr>
+      <tr><td><code>df.corr()</code></td><td>수치형 열 쌍의 피어슨 상관계수 행렬 계산</td></tr>
+      <tr><td><code>pd.set_option('display.max_columns', None)</code></td><td>출력 시 생략 없이 모든 열을 표시</td></tr>
+      <tr><td><code>sns.countplot(x=..., hue=...)</code></td><td>범주별 빈도를 막대로, 추가 범주는 색으로 구분해 표시</td></tr>
+      <tr><td><code>sns.histplot(data, kde=True)</code></td><td>히스토그램 + 커널 밀도 추정 곡선으로 분포 시각화</td></tr>
+      <tr><td><code>sns.boxplot(x=..., y=...)</code></td><td>범주별 수치형 변수의 분포(중앙값/사분위수/이상치)를 비교</td></tr>
+      <tr><td><code>sns.heatmap(corr, annot=True)</code></td><td>상관계수 행렬을 색상 + 숫자로 시각화</td></tr>
+    </table>
+  </section>
+
+  <h2>결측치 처리 전략 비교</h2>
+  <section class="card">
+    <table>
+      <tr><th>상황</th><th>권장 처리</th><th>이유</th></tr>
+      <tr><td>수치형, 극단값 영향 우려</td><td>중위수(median)</td><td>평균보다 이상치에 덜 민감</td></tr>
+      <tr><td>범주형, "정말 모르는 값"</td><td>최빈값(mode)</td><td>가장 흔한 범주로 대체해 분포 왜곡 최소화</td></tr>
+      <tr><td>범주형, "해당 항목이 없음"을 의미</td><td>전용 문자열(예: <code>'없음'</code>, <code>'NoPool'</code>)</td><td>최빈값으로 채우면 없는 시설이 있는 것처럼 오인됨</td></tr>
+      <tr><td>결측 비율이 매우 높은 열</td><td>열 자체를 제거 검토</td><td>채워도 정보 가치가 낮고 노이즈만 키울 수 있음</td></tr>
+    </table>
+  </section>
+
+  <h2>체크리스트</h2>
+  <section class="card">
+    <ul class="checklist">
+      <li><code>info()</code>/<code>describe()</code>로 데이터 구조와 자료형을 먼저 확인했는가?</li>
+      <li><code>isnull().sum()</code>으로 모든 열의 결측치 개수를 빠짐없이 확인했는가? (열이 많으면 <code>display.max_columns</code> 조정)</li>
+      <li>결측치를 채울 때 "정말 모르는 값"과 "원래 없음"을 구분했는가?</li>
+      <li>범주형 변수를 인코딩할 때 순서가 있는지 없는지를 고려해 레이블/원-핫 인코딩을 선택했는가?</li>
+      <li>목표 변수의 클래스 비율(불균형 여부)을 EDA 단계에서 확인했는가?</li>
+      <li>수치형 변수 간 상관관계를 확인해 분석/모델링에 중요한 변수를 가늠해 보았는가?</li>
+    </ul>
+  </section>
+
+  <footer>데이터분석 예제 &middot; 06.데이터전처리와분석 &middot; 강의노트</footer>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "dark" });
+</script>
+</body>
+</html>

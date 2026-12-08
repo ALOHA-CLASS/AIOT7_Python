@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>03. Pandas — 강의노트</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-alt: #1c2128;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #56d364;
+    --code-bg: #1e2530;
+    --tag-bg: #21262d;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+    line-height: 1.7;
+  }
+  .wrap{
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 24px 96px;
+  }
+  header.page{
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+  }
+  header.page .eyebrow{
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  header.page h1{
+    margin: 0;
+    font-size: 30px;
+    color: #e6edf3;
+  }
+  h2{
+    font-size: 20px;
+    color: #e6edf3;
+    border-left: 4px solid var(--accent);
+    padding-left: 12px;
+    margin-top: 48px;
+    margin-bottom: 18px;
+  }
+  section.card{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px 28px;
+  }
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 8px;
+    font-size: 14.5px;
+  }
+  th, td{
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th{
+    background: var(--panel-alt);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) td{ background: rgba(255,255,255,0.015); }
+  code{
+    background: var(--code-bg);
+    color: #ffa657;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code","Consolas",monospace;
+    font-size: 13.5px;
+  }
+  .mermaid{
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    display:flex;
+    justify-content:center;
+  }
+  ul.checklist{
+    list-style: none;
+    padding-left: 0;
+  }
+  ul.checklist li{
+    padding: 8px 0 8px 30px;
+    position: relative;
+    border-bottom: 1px dashed var(--border);
+  }
+  ul.checklist li:last-child{ border-bottom: none; }
+  ul.checklist li::before{
+    content: "\2610";
+    position: absolute;
+    left: 0;
+    color: var(--accent-2);
+    font-size: 16px;
+  }
+  .badge{
+    display:inline-block;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-right: 6px;
+  }
+  footer{
+    margin-top: 60px;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <div class="eyebrow">데이터분석 강의노트 · 03</div>
+    <h1>Pandas</h1>
+    <div style="margin-top:10px;">
+      <span class="badge">Series</span>
+      <span class="badge">DataFrame</span>
+      <span class="badge">loc/iloc</span>
+      <span class="badge">groupby</span>
+      <span class="badge">merge/concat</span>
+    </div>
+  </header>
+
+  <h2>핵심 개념</h2>
+  <section class="card">
+    <table>
+      <tr><th>개념</th><th>설명</th></tr>
+      <tr><td>Series</td><td>값(values)과 인덱스 라벨이 한 쌍으로 묶인 1차원 라벨 배열</td></tr>
+      <tr><td>DataFrame</td><td>여러 Series가 같은 행 인덱스를 공유하며 나란히 모인 2차원 표 구조</td></tr>
+      <tr><td>Index</td><td>Series/DataFrame의 행(또는 열)을 식별하는 라벨 집합. 정수 위치와 별개로 존재</td></tr>
+      <tr><td><code>loc</code></td><td><b>라벨(이름)</b> 기준 인덱싱. 슬라이스는 시작·끝을 모두 포함</td></tr>
+      <tr><td><code>iloc</code></td><td><b>정수 위치</b> 기준 인덱싱. 슬라이스는 파이썬처럼 끝을 제외</td></tr>
+      <tr><td>불리언 인덱싱</td><td>조건식(<code>data &gt; 25</code> 등)으로 참인 위치만 골라내는 방식. <code>&amp;</code>/<code>|</code>로 조건 결합</td></tr>
+      <tr><td>groupby</td><td>특정 열(또는 인덱스 라벨)의 값이 같은 행끼리 묶어 집계하는 연산</td></tr>
+      <tr><td>merge</td><td>공통 키 열을 기준으로 두 표를 SQL JOIN처럼 합치는 연산 (<code>how='inner'/'left'/...</code>)</td></tr>
+      <tr><td>concat</td><td>공통 키 없이 여러 표/Series를 행(<code>axis=0</code>) 또는 열(<code>axis=1</code>) 방향으로 이어 붙이는 연산</td></tr>
+    </table>
+  </section>
+
+  <h2>전체 흐름</h2>
+  <div class="mermaid">
+flowchart LR
+    A["Series 생성 리스트/딕셔너리"] --> B["Series 인덱싱·연산 loc/iloc/정렬/통계"]
+    B --> C["DataFrame 생성 행/딕셔너리/배열"]
+    C --> D["DataFrame 인덱싱·필터링 loc/iloc/불리언"]
+    D --> E["통계·정렬 describe/value_counts/sort"]
+    E --> F["groupby · merge · concat"]
+  </div>
+
+  <h2>주요 라이브러리</h2>
+  <section class="card">
+    <table>
+      <tr><th>라이브러리</th><th>역할</th></tr>
+      <tr><td><code>pandas</code></td><td>Series/DataFrame 기반의 표 데이터·시계열 처리 라이브러리</td></tr>
+      <tr><td><code>numpy</code></td><td>DataFrame 생성 시 배열 데이터를 제공하는 수치 계산 라이브러리</td></tr>
+    </table>
+  </section>
+
+  <h2>주요 기능 / 메소드 정리</h2>
+  <section class="card">
+    <table>
+      <tr><th>메소드/문법</th><th>기능</th></tr>
+      <tr><td><code>pd.Series(data, index=...)</code></td><td>리스트/딕셔너리로 1차원 Series 생성</td></tr>
+      <tr><td><code>pd.DataFrame(data, columns=...)</code></td><td>리스트·딕셔너리·배열로 2차원 DataFrame 생성</td></tr>
+      <tr><td><code>.dtype</code> / <code>.index</code> / <code>.values</code></td><td>자료형 / 인덱스 라벨 / 순수 값 배열 확인</td></tr>
+      <tr><td><code>.shape</code> / <code>.columns</code></td><td>(행, 열) 개수 튜플 / 열 이름 확인</td></tr>
+      <tr><td><code>.head()</code> / <code>.tail()</code></td><td>앞 / 뒤 일부 행만 확인 (기본 5개)</td></tr>
+      <tr><td><code>.info()</code></td><td>행 수, 열별 결측 아닌 값 개수, 자료형 요약</td></tr>
+      <tr><td><code>.describe()</code></td><td>숫자 열의 개수·평균·표준편차·사분위수 등 요약 통계</td></tr>
+      <tr><td><code>.iloc[행, 열]</code></td><td>정수 위치 기반 조회·수정 (끝 제외)</td></tr>
+      <tr><td><code>.loc[행, 열]</code></td><td>라벨 기반 조회·수정 (끝 포함)</td></tr>
+      <tr><td><code>data[조건식]</code> / <code>.loc[조건식, '열']</code></td><td>불리언 인덱싱으로 필터링 또는 조건부 값 수정</td></tr>
+      <tr><td><code>.assign(열=값)</code></td><td>열이 추가된 새 DataFrame 반환 (원본 불변)</td></tr>
+      <tr><td><code>.rename(index=... / columns=...)</code></td><td>인덱스 라벨 또는 열 이름 일부를 변경</td></tr>
+      <tr><td><code>.mean()/.sum()/.median()/.max()/.min()/.var()/.std()</code></td><td>기술 통계 계산</td></tr>
+      <tr><td><code>.value_counts(normalize=False)</code></td><td>값별 등장 빈도(또는 비율) 계산</td></tr>
+      <tr><td><code>.sort_values(by=..., ascending=...)</code></td><td>값 기준 정렬 (열 하나 또는 여러 열)</td></tr>
+      <tr><td><code>.sort_index(axis=0/1, ascending=...)</code></td><td>인덱스(행) 또는 열 이름 기준 정렬</td></tr>
+      <tr><td><code>.groupby(열 또는 level=0)</code></td><td>그룹 객체 생성, 이후 <code>.sum()/.mean()/.agg([...])</code> 연결</td></tr>
+      <tr><td><code>.agg([...])</code></td><td>하나의 그룹/열에 여러 집계 함수를 동시에 적용</td></tr>
+      <tr><td><code>pd.merge(df1, df2, on=..., how=...)</code></td><td>공통 키 열 기준 두 표 결합 (inner/left/right/outer)</td></tr>
+      <tr><td><code>pd.concat([...], axis=0/1)</code></td><td>여러 Series/DataFrame을 행/열 방향으로 연결</td></tr>
+    </table>
+  </section>
+
+  <h2>체크리스트</h2>
+  <section class="card">
+    <ul class="checklist">
+      <li><code>loc</code>과 <code>iloc</code>의 차이(라벨 vs 위치, 슬라이스 끝 포함 여부)를 설명할 수 있는가?</li>
+      <li>불리언 인덱싱에서 <code>&amp;</code>/<code>|</code>와 괄호를 올바르게 사용할 수 있는가?</li>
+      <li><code>assign()</code>과 <code>data['열'] = 값</code>의 차이(새 객체 반환 vs 원본 수정)를 이해했는가?</li>
+      <li><code>groupby</code>로 범주별 집계를, <code>merge</code>/<code>concat</code>으로 여러 표를 합치는 상황을 구분할 수 있는가?</li>
+    </ul>
+  </section>
+
+  <footer>데이터분석 예제 &middot; 03.Pandas &middot; 강의노트</footer>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "dark" });
+</script>
+</body>
+</html>
