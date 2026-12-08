@@ -144,6 +144,7 @@
       <span class="badge">CSV</span>
       <span class="badge">Excel</span>
       <span class="badge">JSON</span>
+      <span class="badge">XML</span>
       <span class="badge">결측치</span>
     </div>
   </header>
@@ -155,6 +156,7 @@
       <tr><td>CSV (Comma-Separated Values)</td><td>값을 쉼표로 구분한 순수 텍스트 표 형식. 구조가 단순해 거의 모든 프로그램이 지원</td></tr>
       <tr><td>Excel (.xlsx)</td><td>하나의 파일에 여러 시트(Sheet)를 담을 수 있는 표 형식. 서식·수식 포함 가능, <code>openpyxl</code> 필요</td></tr>
       <tr><td>JSON (JavaScript Object Notation)</td><td>키-값 쌍 기반의 텍스트 형식. 중첩 구조 표현에 유리해 웹 API·설정 파일에 많이 사용</td></tr>
+      <tr><td>XML (eXtensible Markup Language)</td><td>태그로 데이터의 구조와 의미를 함께 표현하는 텍스트 형식. 설정 파일·문서 교환·공공데이터 포맷 등에서 사용</td></tr>
       <tr><td>결측치(Missing Value)</td><td>표에서 값이 비어 있는 칸. pandas에서는 <code>NaN</code>으로 표시되며 분석 전 반드시 점검·처리 필요</td></tr>
       <tr><td>인코딩(Encoding)</td><td>텍스트를 바이트로 저장하는 방식. 한글 CSV는 보통 <code>utf-8-sig</code>(BOM 포함)로 저장해야 엑셀에서도 안 깨짐</td></tr>
     </table>
@@ -167,13 +169,14 @@
       <tr><td>CSV</td><td>2차원 표만 표현</td><td>불가</td><td>사람이 읽기 쉬움(단순 텍스트)</td><td><code>pd.read_csv</code> / <code>to_csv</code></td></tr>
       <tr><td>Excel</td><td>2차원 표 + 서식</td><td>가능</td><td>전용 프로그램 필요</td><td><code>pd.read_excel</code> / <code>to_excel</code></td></tr>
       <tr><td>JSON</td><td>중첩 가능한 키-값 구조</td><td>해당 없음(구조 자유)</td><td>사람이 읽을 수 있으나 중첩 시 복잡</td><td><code>json.load</code>/<code>pd.read_json</code> / <code>json.dump</code>·<code>to_json</code></td></tr>
+      <tr><td>XML</td><td>태그 기반 트리 구조(중첩 가능)</td><td>해당 없음(구조 자유)</td><td>태그가 많아 장황함</td><td><code>ET.parse</code>/<code>pd.read_xml</code> / <code>ET.write</code>·<code>to_xml</code></td></tr>
     </table>
   </section>
 
   <h2>전체 흐름</h2>
   <div class="mermaid">
 flowchart LR
-    A["원본 파일 CSV / Excel / JSON"] --> B["pandas로 읽기 read_csv / read_excel / read_json"]
+    A["원본 파일 CSV / Excel / JSON / XML"] --> B["pandas로 읽기 read_csv / read_excel / read_json / read_xml"]
     B --> C["구조 파악 head / info / describe"]
     C --> D["결측치 점검 isnull"]
     D --> E{"결측치 처리 방법"}
@@ -181,7 +184,7 @@ flowchart LR
     E -->|"채운다"| G["fillna mean/median/mode"]
     F --> H["정제된 DataFrame"]
     G --> H
-    H --> I["파일로 저장 to_csv / to_excel / to_json"]
+    H --> I["파일로 저장 to_csv / to_excel / to_json / to_xml"]
   </div>
 
   <h2>주요 라이브러리</h2>
@@ -192,6 +195,7 @@ flowchart LR
       <tr><td><code>json</code></td><td>파이썬 표준 라이브러리. JSON 텍스트 ↔ 파이썬 리스트/딕셔너리 변환</td></tr>
       <tr><td><code>openpyxl</code></td><td>pandas가 <code>.xlsx</code> 파일을 읽고 쓸 때 내부적으로 사용하는 엔진 (<code>pip install openpyxl</code>)</td></tr>
       <tr><td><code>csv</code> (표준 라이브러리)</td><td>pandas 없이 CSV를 한 줄씩 다룰 때 사용하는 저수준 모듈 (참고용)</td></tr>
+      <tr><td><code>xml.etree.ElementTree</code> (표준 라이브러리, <code>ET</code>로 별칭)</td><td>XML 문서를 트리 구조로 파싱하고 생성하는 모듈</td></tr>
     </table>
   </section>
 
@@ -208,6 +212,8 @@ flowchart LR
       <tr><td><code>pd.DataFrame(리스트)</code></td><td>딕셔너리의 리스트를 DataFrame으로 변환</td></tr>
       <tr><td><code>df.to_dict(orient='records')</code></td><td>DataFrame을 딕셔너리의 리스트로 변환</td></tr>
       <tr><td><code>pd.read_json(...)</code> / <code>df.to_json(..., force_ascii=False)</code></td><td>JSON 파일을 DataFrame으로 바로 읽기 / 쓰기</td></tr>
+      <tr><td><code>ET.parse(경로).getroot()</code> / <code>root.findall(태그)</code></td><td>XML 파일을 파싱해 루트 요소 얻기 / 반복되는 자식 요소들을 찾기</td></tr>
+      <tr><td><code>pd.read_xml(경로, xpath='.//태그')</code> / <code>df.to_xml(경로, root_name=..., row_name=...)</code></td><td>XML 파일을 DataFrame으로 바로 읽기(반복 요소가 행이 됨) / DataFrame을 XML로 저장</td></tr>
       <tr><td><code>df.head()</code> / <code>df.info()</code> / <code>df.describe()</code></td><td>앞부분 미리보기 / 구조 확인 / 숫자 열 요약 통계</td></tr>
       <tr><td><code>df.isnull().sum()</code> / <code>df.isnull().mean() * 100</code></td><td>열별 결측 개수 / 결측 비율(%)</td></tr>
       <tr><td><code>df.dropna()</code> / <code>df.dropna(axis=1)</code></td><td>결측이 있는 행 제거 / 열 제거</td></tr>
@@ -231,6 +237,8 @@ flowchart LR
       <li><code>pd.read_csv</code>/<code>read_excel</code>로 읽은 직후 <code>head()</code>·<code>info()</code>로 구조를 확인했는가?</li>
       <li>한글이 포함된 CSV를 저장할 때 <code>encoding='utf-8-sig'</code>를 지정했는가?</li>
       <li>JSON의 리스트(딕셔너리) ↔ DataFrame 변환(<code>pd.DataFrame</code>, <code>to_dict(orient='records')</code>) 방향을 모두 이해했는가?</li>
+      <li>XML을 <code>ET.parse</code>로 읽을 때 태그의 텍스트가 모두 문자열로 들어온다는 점을 알고, 숫자 열을 <code>astype</code>으로 형변환했는가?</li>
+      <li>반복되는 요소가 있는 XML은 <code>pd.read_xml(경로, xpath='.//반복태그')</code>로 한 번에 DataFrame으로 읽을 수 있음을 이해했는가?</li>
       <li>저장 전에 <code>isnull()</code>로 결측치 유무와 비율을 점검했는가?</li>
       <li>결측치를 버릴지(<code>dropna</code>) 채울지(<code>fillna</code>) 열의 성격(숫자형/범주형)에 맞게 선택했는가?</li>
     </ul>

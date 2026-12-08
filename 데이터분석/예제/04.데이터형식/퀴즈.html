@@ -150,6 +150,24 @@
       <div class="explain"><code>fillna({열이름: 채울값})</code>으로 특정 열의 결측값만 지정한 값(여기서는 평균)으로 채울 수 있다. <code>dropna</code>는 결측 행을 제거할 뿐 채우지 않는다.</div>
     </div>
 
+    <div class="q" data-answer="X">
+      <div class="qtitle"><span class="qtype">OX</span>6. <code>xml.etree.ElementTree</code>로 XML을 읽으면 태그 안의 숫자도 자동으로 int/float 자료형으로 변환된다.</div>
+      <div class="ox-row">
+        <label class="opt"><input type="radio" name="q6" value="O"> O</label>
+        <label class="opt"><input type="radio" name="q6" value="X"> X</label>
+      </div>
+      <div class="explain">ElementTree가 읽는 태그의 텍스트(<code>.text</code>)는 모두 문자열이다. 숫자로 다루려면 <code>astype(int)</code> 등으로 직접 형변환해야 한다.</div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="qtitle"><span class="qtype">4지선다</span>7. 반복되는 <code>&lt;직원&gt;</code> 요소가 있는 <code>data.xml</code>을 한 번에 DataFrame으로 읽는 코드로 올바른 것은?</div>
+      <label class="opt"><input type="radio" name="q7" value="1"> <code>pd.read_json('data.xml')</code></label>
+      <label class="opt"><input type="radio" name="q7" value="2"> <code>pd.read_xml('data.xml', xpath='.//직원')</code></label>
+      <label class="opt"><input type="radio" name="q7" value="3"> <code>ET.parse('data.xml')</code></label>
+      <label class="opt"><input type="radio" name="q7" value="4"> <code>df.to_xml('data.xml')</code></label>
+      <div class="explain"><code>pd.read_xml(경로, xpath='.//반복태그')</code>는 반복되는 요소를 각각 한 행으로 읽어 파싱·DataFrame 변환·자료형 추론까지 한 번에 처리한다.</div>
+    </div>
+
   </form>
 
   <div class="controls">
@@ -157,7 +175,7 @@
   </div>
   <div id="result"></div>
 
-  <footer>데이터분석 예제 &middot; 04.데이터형식 &middot; 퀴즈 (5문항)</footer>
+  <footer>데이터분석 예제 &middot; 04.데이터형식 &middot; 퀴즈 (7문항)</footer>
 </div>
 
 <script>
