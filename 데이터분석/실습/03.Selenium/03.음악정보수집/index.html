@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>최애 아티스트 플레이리스트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <p class="eyebrow">MELON DATA EXPLORER</p>
+      <h1>최애 아티스트<br><span>뮤직 라이브러리</span></h1>
+      <p class="subtitle">Selenium으로 수집한 곡 정보를 한눈에 살펴보세요.</p>
+      <div class="search-row">
+        <input id="artistInput" type="text" placeholder="아티스트명 (예: 리센느)">
+        <button id="loadButton">데이터 불러오기</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <article class="stat-card"><span>아티스트 검색어</span><strong id="artistName">-</strong></article>
+      <article class="stat-card"><span>수집한 곡</span><strong id="songCount">0</strong></article>
+      <article class="stat-card"><span>가사 제공 여부</span><strong id="lyricCount">0</strong></article>
+    </section>
+
+    <section class="toolbar">
+      <div>
+        <h2>수집한 곡 목록</h2>
+        <p id="collectedAt">JSON 파일을 불러오세요.</p>
+      </div>
+      <input id="filterInput" type="search" placeholder="곡명 또는 앨범 검색">
+    </section>
+
+    <section id="songGrid" class="song-grid">
+      <div class="empty">아직 불러온 데이터가 없습니다.</div>
+    </section>
+    <footer>교육용 데이터 수집 실습 · 곡 정보 출처: Melon</footer>
+  </main>
+  <dialog id="lyricsDialog" class="lyrics-dialog" aria-labelledby="lyricsTitle">
+    <div class="lyrics-header">
+      <h2 id="lyricsTitle"></h2>
+      <button id="closeLyrics" type="button" aria-label="가사 창 닫기">닫기</button>
+    </div>
+    <div class="lyrics-controls" aria-label="가사 글자 크기 조절">
+      <button id="decreaseLyrics" type="button" aria-label="가사 글자 크기 축소">가−</button>
+      <span id="lyricsSize" aria-live="polite"></span>
+      <button id="increaseLyrics" type="button" aria-label="가사 글자 크기 확대">가+</button>
+    </div>
+    <div id="lyricsText" class="lyrics-text"></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
